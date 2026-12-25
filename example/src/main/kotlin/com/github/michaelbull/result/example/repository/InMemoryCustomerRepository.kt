@@ -9,7 +9,7 @@ class InMemoryCustomerRepository(
 ) : CustomerRepository {
 
     override fun findById(id: CustomerId): CustomerEntity? {
-        return customers.entries.find { (key) -> key == id }?.value
+        return customers[id]
     }
 
     override fun save(entity: CustomerEntity) {

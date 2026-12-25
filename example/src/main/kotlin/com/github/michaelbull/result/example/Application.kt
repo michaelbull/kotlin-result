@@ -42,12 +42,13 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.routing
+import java.util.concurrent.ConcurrentHashMap
 
 fun main() {
     embeddedServer(
         factory = Netty,
         port = 8080,
-        host = "0.0.0.0",
+        host = "127.0.0.1",
         module = Application::exampleModule,
     ).start(wait = true)
 }
@@ -73,7 +74,7 @@ fun Application.configureRouting() {
         CustomerEntity(CustomerId(4L), "Tristan", "Hamilton", "tristan@example.com"),
     )
 
-    val customersById = customers.associateBy(CustomerEntity::id).toMutableMap()
+    val customersById = ConcurrentHashMap(customers.associateBy(CustomerEntity::id))
     val customerRepository = InMemoryCustomerRepository(customersById)
     val customerService = CustomerService(customerRepository)
 
@@ -133,7 +134,7 @@ private fun messageToResponse(message: DomainMessage) = when (message) {
 
 private fun eventToResponse(event: Event?) = when (event) {
     null ->
-        HttpStatusCode.NotModified to null
+        HttpStatusCode.NoContent to null
 
     Created ->
         HttpStatusCode.Created to "Customer created"

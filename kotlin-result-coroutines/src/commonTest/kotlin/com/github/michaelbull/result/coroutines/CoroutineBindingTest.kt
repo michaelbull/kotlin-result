@@ -3,11 +3,14 @@ package com.github.michaelbull.result.coroutines
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
+import com.github.michaelbull.result.getOr
+import com.github.michaelbull.result.runCatching
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -190,5 +193,31 @@ class CoroutineBindingTest {
             expected = Err(BindingError.BindingErrorB),
             actual = result,
         )
+    }
+
+    @Test
+    fun returnsErrIfRunCatchingSwallowsFailedBind() = runTest {
+        suspend fun provideX(): Result<Int, BindingError> {
+            delay(1.milliseconds)
+            return Err(BindingError.BindingErrorA)
+        }
+
+        val result: Result<Int, BindingError> = coroutineBinding {
+            val caught: Result<Int, Throwable> = runCatching {
+                provideX().bind()
+            }
+
+            caught.getOr(42)
+        }
+
+        assertEquals(
+            expected = Err(BindingError.BindingErrorA),
+            actual = result,
+        )
+    }
+
+    @Test
+    fun bindingCancellationExceptionHasMessage() {
+        assertNotNull(BindingCancellationException().message)
     }
 }

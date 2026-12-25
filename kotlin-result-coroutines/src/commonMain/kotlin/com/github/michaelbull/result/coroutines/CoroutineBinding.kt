@@ -34,6 +34,12 @@ import kotlin.coroutines.EmptyCoroutineContext
  *
  * This function returns as soon as the given [block] and all its child coroutines are completed.
  *
+ * The [block] is terminated by throwing a [BindingCancellationException], which must reach this
+ * function. Code that catches [CancellationException], [Exception] or [Throwable] around a
+ * [bind][CoroutineBindingScope.bind] must rethrow it. If it does not, the first error that was
+ * bound is still returned, but the code that follows the failed
+ * [bind][CoroutineBindingScope.bind] runs until its next suspension point.
+ *
  * Example:
  * ```
  * suspend fun provideX(): Result<Int, ExampleErr> { ... }
@@ -44,6 +50,7 @@ import kotlin.coroutines.EmptyCoroutineContext
  *   val y = async { provideY() }
  *   x.await() + y.await()
  * }
+ * ```
  */
 public suspend inline fun <V, E> coroutineBinding(crossinline block: suspend CoroutineBindingScope<E>.() -> V): Result<V, E> {
     contract {
@@ -65,7 +72,22 @@ public suspend inline fun <V, E> coroutineBinding(crossinline block: suspend Cor
     }
 }
 
-public class BindingCancellationException : CancellationException(null as String?)
+/**
+ * Thrown by [bind][CoroutineBindingScope.bind] to terminate a [coroutineBinding] block whose
+ * [Result] [is an error][Result.isErr], and used as the cause when the [CoroutineScope] of that
+ * block is cancelled.
+ *
+ * It is used for control flow and carries no information about the error. It must reach the
+ * enclosing [coroutineBinding] call, so it should neither be thrown by calling code nor caught
+ * without being rethrown.
+ */
+public class BindingCancellationException : CancellationException(BINDING_CANCELLATION_EXCEPTION_MESSAGE)
+
+internal const val BINDING_CANCELLATION_EXCEPTION_MESSAGE: String =
+    "A coroutineBinding block was short-circuited by bind(). This exception is used for control " +
+        "flow and must reach the enclosing coroutineBinding call: do not catch it without " +
+        "rethrowing it, and do not call bind() after the block has returned, for example from " +
+        "a CoroutineBindingScope that outlived the block."
 
 @BindingDsl
 public interface CoroutineBindingScope<E> : CoroutineScope {
@@ -103,7 +125,7 @@ public interface CoroutineBindingScope<E> : CoroutineScope {
      * providing two benefits:
      *
      * 1. **Early cancellation**: if the [Result] is an error, the [CoroutineScope] is cancelled
-     *    immediately — without waiting for the caller to [await][Deferred.await] the result.
+     *    immediately, without waiting for the caller to [await][Deferred.await] the result.
      *
      * 2. **Preventing sequential execution**: without this shadowing, it is easy to
      *    accidentally write `async { ... }.await().bind()`, chaining [await][Deferred.await]

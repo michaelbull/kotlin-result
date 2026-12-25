@@ -16,6 +16,18 @@ public annotation class BindingDsl
  *
  * If a [bind][BindingScope.bind] returns an error, the [block] will terminate immediately.
  *
+ * The [block] is terminated by throwing a [BindingException], which must reach this function. Do
+ * not call [bind][BindingScope.bind] inside [kotlin.runCatching], or inside a `try` that catches
+ * [Exception] or [Throwable]. If the exception is caught inside the [block], the first error that
+ * was bound is still returned, but the code that follows the failed
+ * [bind][BindingScope.bind] has run.
+ *
+ * On the JVM the [BindingException] has no stack trace, so a failed [bind][BindingScope.bind] is
+ * cheap. On other platforms throwing it is far more expensive than a successful
+ * [bind][BindingScope.bind]. Where errors are frequent, such as validating each element of a large
+ * collection, prefer functions that do not throw: [andThen], [zip] and the `try` family such as
+ * [tryMap].
+ *
  * Example:
  * ```
  * fun provideX(): Result<Int, ExampleErr> { ... }
@@ -35,14 +47,28 @@ public inline fun <V, E> binding(crossinline block: BindingScope<E>.() -> V): Re
 
     return with(BindingScopeImpl<E>()) {
         try {
-            Ok(block())
-        } catch (_: BindingException) {
-            result!!
+            val value = block()
+            result ?: Ok(value)
+        } catch (ex: BindingException) {
+            result ?: throw ex
         }
     }
 }
 
+/**
+ * Thrown by [bind][BindingScope.bind] to terminate a [binding] block whose [Result]
+ * [is an error][Result.isErr].
+ *
+ * It is used for control flow and carries no information about the error. It must reach the
+ * enclosing [binding] call, so it should neither be caught nor thrown by calling code.
+ */
 public expect class BindingException() : Exception
+
+internal const val BINDING_EXCEPTION_MESSAGE: String =
+    "A binding block was short-circuited by bind(). This exception is used for control flow and " +
+        "must reach the enclosing binding call: do not catch it, and do not call bind() after " +
+        "the block has returned, for example from a lazy Sequence or a BindingScope that " +
+        "outlived the block."
 
 @BindingDsl
 public interface BindingScope<E> {
@@ -77,7 +103,10 @@ internal class BindingScopeImpl<E> : BindingScope<E> {
         return if (isOk) {
             value
         } else {
-            result = this.asErr()
+            if (result == null) {
+                result = this.asErr()
+            }
+
             throw BindingException()
         }
     }

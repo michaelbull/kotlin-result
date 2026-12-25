@@ -84,6 +84,9 @@ public inline fun <T, E> Iterable<T>.tryFilter(
  *
  * This is the fallible equivalent of [Iterable.filterTo].
  *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
+ *
  * - Haskell: [Control.Monad.filterM](https://hackage.haskell.org/package/base/docs/Control-Monad.html#v:filterM)
  */
 @IgnorableReturnValue
@@ -122,6 +125,9 @@ public inline fun <T, E> Iterable<T>.tryFilterNot(
  * [destination], returning early with the first [Err] if the [predicate] fails.
  *
  * This is the fallible equivalent of [Iterable.filterNotTo].
+ *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
  *
  * - Haskell: [Control.Monad.filterM](https://hackage.haskell.org/package/base/docs/Control-Monad.html#v:filterM)
  */
@@ -164,6 +170,9 @@ public inline fun <T, E> Iterable<T>.tryFilterIndexed(
  *
  * This is the fallible equivalent of [Iterable.filterIndexedTo].
  *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
+ *
  * - Haskell: [Control.Monad.filterM](https://hackage.haskell.org/package/base/docs/Control-Monad.html#v:filterM)
  */
 @IgnorableReturnValue
@@ -204,6 +213,9 @@ public inline fun <T, K, V, E> Iterable<T>.tryAssociate(
  * first [Err] if the [transform] fails.
  *
  * This is the fallible equivalent of [Iterable.associateTo].
+ *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
  */
 @IgnorableReturnValue
 public inline fun <T, K, V, E, M : MutableMap<in K, in V>> Iterable<T>.tryAssociateTo(
@@ -257,6 +269,9 @@ public inline fun <T, K, V, E> Iterable<T>.tryAssociateBy(
  * are the elements themselves, returning early with the first [Err] if the [keySelector] fails.
  *
  * This is the fallible equivalent of [Iterable.associateByTo].
+ *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
  */
 @IgnorableReturnValue
 public inline fun <T, K, E, M : MutableMap<in K, in T>> Iterable<T>.tryAssociateByTo(
@@ -283,6 +298,9 @@ public inline fun <T, K, E, M : MutableMap<in K, in T>> Iterable<T>.tryAssociate
  * first [Err] if either function fails.
  *
  * This is the fallible equivalent of [Iterable.associateByTo].
+ *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
  */
 @IgnorableReturnValue
 public inline fun <T, K, V, E, M : MutableMap<in K, in V>> Iterable<T>.tryAssociateByTo(
@@ -328,6 +346,9 @@ public inline fun <K, V, E> Iterable<K>.tryAssociateWith(
  * [valueSelector] function, returning early with the first [Err] if the [valueSelector] fails.
  *
  * This is the fallible equivalent of [Iterable.associateWithTo].
+ *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
  */
 @IgnorableReturnValue
 public inline fun <K, V, E, M : MutableMap<in K, in V>> Iterable<K>.tryAssociateWithTo(
@@ -366,6 +387,9 @@ public inline fun <T, U, E> Iterable<T>.tryFlatMap(
  * [transform] fails.
  *
  * This is the fallible equivalent of [Iterable.flatMapTo].
+ *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
  */
 @IgnorableReturnValue
 public inline fun <T, U, E, C : MutableCollection<in U>> Iterable<T>.tryFlatMapTo(
@@ -404,6 +428,9 @@ public inline fun <T, U, E> Iterable<T>.tryFlatMapIndexed(
  * [Err] if the [transform] fails.
  *
  * This is the fallible equivalent of [Iterable.flatMapIndexedTo].
+ *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
  */
 @IgnorableReturnValue
 public inline fun <T, U, E, C : MutableCollection<in U>> Iterable<T>.tryFlatMapIndexedTo(
@@ -459,6 +486,9 @@ public inline fun <T, K, V, E> Iterable<T>.tryGroupBy(
  * if the [keySelector] fails.
  *
  * This is the fallible equivalent of [Iterable.groupByTo].
+ *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
  */
 @IgnorableReturnValue
 public inline fun <T, K, E, M : MutableMap<in K, MutableList<T>>> Iterable<T>.tryGroupByTo(
@@ -485,6 +515,9 @@ public inline fun <T, K, E, M : MutableMap<in K, MutableList<T>>> Iterable<T>.tr
  * function, returning early with the first [Err] if either function fails.
  *
  * This is the fallible equivalent of [Iterable.groupByTo].
+ *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
  */
 @IgnorableReturnValue
 public inline fun <T, K, V, E, M : MutableMap<in K, MutableList<V>>> Iterable<T>.tryGroupByTo(
@@ -544,6 +577,9 @@ public inline fun <V, E, U> Iterable<V>.tryMap(
  *
  * This is the fallible equivalent of [Iterable.mapTo].
  *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
+ *
  * - Gleam: [list.try_map](https://hexdocs.pm/gleam_stdlib/gleam/list.html#try_map)
  * - Haskell: [Data.Traversable.traverse](https://hackage.haskell.org/package/base/docs/Data-Traversable.html#v:traverse)
  */
@@ -597,6 +633,9 @@ public inline fun <V, E, U : Any> Iterable<V>.tryMapNotNull(
  * transformation fails.
  *
  * This is the fallible equivalent of [Iterable.mapNotNullTo].
+ *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
  *
  * - Gleam: [list.try_map](https://hexdocs.pm/gleam_stdlib/gleam/list.html#try_map)
  * - Haskell: [Data.Traversable.traverse](https://hackage.haskell.org/package/base/docs/Data-Traversable.html#v:traverse)
@@ -652,6 +691,9 @@ public inline fun <V, E, U> Iterable<V>.tryMapIndexed(
  *
  * This is the fallible equivalent of [Iterable.mapIndexedTo].
  *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
+ *
  * - Gleam: [list.try_map](https://hexdocs.pm/gleam_stdlib/gleam/list.html#try_map)
  * - Haskell: [Data.Traversable.traverse](https://hackage.haskell.org/package/base/docs/Data-Traversable.html#v:traverse)
  */
@@ -705,6 +747,9 @@ public inline fun <V, E, U : Any> Iterable<V>.tryMapIndexedNotNull(
  * [Err] if a transformation fails.
  *
  * This is the fallible equivalent of [Iterable.mapIndexedNotNullTo].
+ *
+ * If this function returns early, the elements that were already added to the [destination]
+ * remain in it.
  *
  * - Gleam: [list.try_map](https://hexdocs.pm/gleam_stdlib/gleam/list.html#try_map)
  * - Haskell: [Data.Traversable.traverse](https://hackage.haskell.org/package/base/docs/Data-Traversable.html#v:traverse)
@@ -1096,6 +1141,9 @@ public inline fun <T, E> Iterable<T>.tryPartition(
  * Appends elements for which the fallible [predicate] returns [Ok]`(true)` to the [first]
  * destination, and elements for which it returns [Ok]`(false)` to the [second] destination,
  * returning early with the first [Err] if the [predicate] fails.
+ *
+ * If this function returns early, the elements that were already added to the [first] and
+ * [second] destinations remain in them.
  */
 @IgnorableReturnValue
 public inline fun <T, E, C1 : MutableCollection<in T>, C2 : MutableCollection<in T>> Iterable<T>.tryPartitionTo(

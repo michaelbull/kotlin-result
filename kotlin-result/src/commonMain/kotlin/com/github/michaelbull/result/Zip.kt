@@ -9,7 +9,7 @@ private typealias Producer<T, E> = () -> Result<T, E>
  * Applies the given [transform] function to two [Results][Result], returning early with the first
  * [Err] if a transformation fails.
  *
- * - Elm: http://package.elm-lang.org/packages/elm-lang/core/latest/Result#map2
+ * - Elm: https://package.elm-lang.org/packages/elm-lang/core/latest/Result#map2
  */
 public inline fun <T1, T2, E, V> zip(
     producer1: Producer<T1, E>,
@@ -33,7 +33,7 @@ public inline fun <T1, T2, E, V> zip(
  * Applies the given [transform] function to three [Results][Result], returning early with the
  * first [Err] if a transformation fails.
  *
- * - Elm: http://package.elm-lang.org/packages/elm-lang/core/latest/Result#map3
+ * - Elm: https://package.elm-lang.org/packages/elm-lang/core/latest/Result#map3
  */
 public inline fun <T1, T2, T3, E, V> zip(
     producer1: Producer<T1, E>,
@@ -61,7 +61,7 @@ public inline fun <T1, T2, T3, E, V> zip(
  * Applies the given [transform] function to four [Results][Result], returning early with the
  * first [Err] if a transformation fails.
  *
- * - Elm: http://package.elm-lang.org/packages/elm-lang/core/latest/Result#map4
+ * - Elm: https://package.elm-lang.org/packages/elm-lang/core/latest/Result#map4
  */
 public inline fun <T1, T2, T3, T4, E, V> zip(
     producer1: Producer<T1, E>,
@@ -93,7 +93,7 @@ public inline fun <T1, T2, T3, T4, E, V> zip(
  * Applies the given [transform] function to five [Results][Result], returning early with the
  * first [Err] if a transformation fails.
  *
- * - Elm: http://package.elm-lang.org/packages/elm-lang/core/latest/Result#map5
+ * - Elm: https://package.elm-lang.org/packages/elm-lang/core/latest/Result#map5
  */
 public inline fun <T1, T2, T3, T4, T5, E, V> zip(
     producer1: Producer<T1, E>,

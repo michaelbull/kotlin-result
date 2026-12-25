@@ -23,6 +23,11 @@ public fun <E> Err(error: E): Result<Nothing, E> {
 /**
  * Unsafely casts this [Result<V, E>][Result] to [Result<U, Nothing>][Result], to be used inside
  * an explicit [isOk][Result.isOk] or [isErr][Result.isErr] guard.
+ *
+ * Nothing is checked: the result keeps the variant and the contents that it has. If it
+ * [is an error][Result.isErr], the returned [Result] still is one, although its type says that it
+ * cannot be, and code that uses it can fail far from this call, typically with a
+ * [ClassCastException].
  */
 @Suppress("UNCHECKED_CAST", "NOTHING_TO_INLINE")
 public inline fun <V, E, U> Result<V, E>.asOk(): Result<U, Nothing> {
@@ -32,6 +37,10 @@ public inline fun <V, E, U> Result<V, E>.asOk(): Result<U, Nothing> {
 /**
  * Unsafely casts this [Result<V, E>][Result] to [Result<Nothing, F>][Result], to be used inside
  * an explicit [isOk][Result.isOk] or [isErr][Result.isErr] guard.
+ *
+ * Nothing is checked: the result keeps the variant and the contents that it has. If it
+ * [is ok][Result.isOk], the returned [Result] still is, although its type says that it cannot be,
+ * and code that uses it can fail far from this call, typically with a [ClassCastException].
  */
 @Suppress("UNCHECKED_CAST", "NOTHING_TO_INLINE")
 public inline fun <V, E, F> Result<V, E>.asErr(): Result<Nothing, F> {
@@ -44,7 +53,7 @@ public inline fun <V, E, F> Result<V, E>.asErr(): Result<Nothing, F> {
  * A [Result] that [is ok][Result.isOk] will have a [value][Result.value] of type [V], whereas a
  * [Result] that [is an error][Result.isErr] will have an [error][Result.error] of type [E].
  *
- * - Elm: [Result](http://package.elm-lang.org/packages/elm-lang/core/5.1.1/Result)
+ * - Elm: [Result](https://package.elm-lang.org/packages/elm-lang/core/5.1.1/Result)
  * - Haskell: [Data.Either](https://hackage.haskell.org/package/base/docs/Data-Either.html)
  * - Rust: [Result](https://doc.rust-lang.org/std/result/enum.Result.html)
  */

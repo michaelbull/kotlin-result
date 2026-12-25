@@ -19,7 +19,7 @@ public infix fun <V, E, U> Result<V, E>.and(result: Result<U, E>): Result<U, E> 
  * Maps this [Result<V, E>][Result] to [Result<U, E>][Result] by either applying the [transform]
  * function if this result [is ok][Result.isOk], or returning [this].
  *
- * - Elm: [Result.andThen](http://package.elm-lang.org/packages/elm-lang/core/latest/Result#andThen)
+ * - Elm: [Result.andThen](https://package.elm-lang.org/packages/elm-lang/core/latest/Result#andThen)
  * - Gleam: [result.try](https://hexdocs.pm/gleam_stdlib/gleam/result.html#try)
  * - Rust: [Result.and_then](https://doc.rust-lang.org/std/result/enum.Result.html#method.and_then)
  */

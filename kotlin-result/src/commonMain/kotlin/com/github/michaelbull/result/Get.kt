@@ -6,7 +6,7 @@ import kotlin.contracts.contract
 /**
  * Returns the [value][Result.value] if this result [is ok][Result.isOk], otherwise `null`.
  *
- * - Elm: [Result.toMaybe](http://package.elm-lang.org/packages/elm-lang/core/latest/Result#toMaybe)
+ * - Elm: [Result.toMaybe](https://package.elm-lang.org/packages/elm-lang/core/latest/Result#toMaybe)
  * - Rust: [Result.ok](https://doc.rust-lang.org/std/result/enum.Result.html#method.ok)
  */
 public fun <V, E> Result<V, E>.get(): V? {
@@ -31,9 +31,9 @@ public fun <V, E> Result<V, E>.getError(): E? {
 /**
  * Returns the [value][Result.value] if this result [is ok][Result.isOk], otherwise [default].
  *
- * - Elm: [Result.withDefault](http://package.elm-lang.org/packages/elm-lang/core/latest/Result#withDefault)
+ * - Elm: [Result.withDefault](https://package.elm-lang.org/packages/elm-lang/core/latest/Result#withDefault)
  * - Gleam: [result.unwrap](https://hexdocs.pm/gleam_stdlib/gleam/result.html#unwrap)
- * - Haskell: [Result.fromLeft](https://hackage.haskell.org/package/base/docs/Data-Either.html#v:fromLeft)
+ * - Haskell: [Data.Either.fromLeft](https://hackage.haskell.org/package/base/docs/Data-Either.html#v:fromLeft)
  * - Rust: [Result.unwrap_or](https://doc.rust-lang.org/std/result/enum.Result.html#method.unwrap_or)
  *
  * @param default The value to return if [Err].
@@ -51,7 +51,7 @@ public infix fun <V, E> Result<V, E>.getOr(default: V): V {
  * [default].
  *
  * - Gleam: [result.unwrap_error](https://hexdocs.pm/gleam_stdlib/gleam/result.html#unwrap_error)
- * - Haskell: [Result.fromRight](https://hackage.haskell.org/package/base/docs/Data-Either.html#v:fromRight)
+ * - Haskell: [Data.Either.fromRight](https://hackage.haskell.org/package/base/docs/Data-Either.html#v:fromRight)
  *
  * @param default The error to return if [Ok].
  * @return The [error][Result.error] if [Err], otherwise [default].
@@ -67,7 +67,7 @@ public infix fun <V, E> Result<V, E>.getErrorOr(default: E): E {
  * Returns the [value][Result.value] if this result [is ok][Result.isOk], otherwise the
  * [transformation][transform] of the [error][Result.error].
  *
- * - Elm: [Result.extract](http://package.elm-lang.org/packages/elm-community/result-extra/latest/Result-Extra#extract)
+ * - Elm: [Result.extract](https://package.elm-lang.org/packages/elm-community/result-extra/latest/Result-Extra#extract)
  * - Rust: [Result.unwrap_or_else](https://doc.rust-lang.org/src/core/result.rs.html#735-740)
  */
 public inline infix fun <V, E> Result<V, E>.getOrElse(transform: (E) -> V): V {

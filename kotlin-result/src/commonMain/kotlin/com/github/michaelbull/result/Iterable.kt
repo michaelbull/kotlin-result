@@ -192,7 +192,7 @@ public fun <V, E, CV : MutableCollection<in V>, CE : MutableCollection<in E>> It
  * - If any result [is an error][Result.isErr], returns the first [Err] encountered.
  * - If the specified [results] are empty, returns [Ok] with an empty list.
  *
- * - Elm: [Result.Extra.combine](http://package.elm-lang.org/packages/elm-community/result-extra/latest/Result-Extra#combine)
+ * - Elm: [Result.Extra.combine](https://package.elm-lang.org/packages/elm-community/result-extra/latest/Result-Extra#combine)
  * - Gleam: [result.all](https://hexdocs.pm/gleam_stdlib/gleam/result.html#all)
  * - Haskell: [Data.Traversable.sequenceA](https://hackage.haskell.org/package/base/docs/Data-Traversable.html#v:sequenceA)
  */
@@ -208,7 +208,7 @@ public fun <V, E, R : Result<V, E>> combine(vararg results: R): Result<List<V>, 
  * - If any result [is an error][Result.isErr], returns the first [Err] encountered.
  * - If the iterable is empty, returns [Ok] with an empty list.
  *
- * - Elm: [Result.Extra.combine](http://package.elm-lang.org/packages/elm-community/result-extra/latest/Result-Extra#combine)
+ * - Elm: [Result.Extra.combine](https://package.elm-lang.org/packages/elm-community/result-extra/latest/Result-Extra#combine)
  * - Gleam: [result.all](https://hexdocs.pm/gleam_stdlib/gleam/result.html#all)
  * - Haskell: [Data.Traversable.sequenceA](https://hackage.haskell.org/package/base/docs/Data-Traversable.html#v:sequenceA)
  */
@@ -230,6 +230,9 @@ public fun <V, E> Iterable<Result<V, E>>.combine(): Result<List<V>, E> {
  * - If all results [are ok][Result.isOk], returns [Ok] with the [destination].
  * - If any result [is an error][Result.isErr], returns the first [Err] encountered.
  * - If the iterable is empty, returns [Ok] with the (empty) [destination].
+ *
+ * If this function returns early with an [Err], the values that were already added to the
+ * [destination] remain in it.
  */
 @IgnorableReturnValue
 public fun <V, E, C : MutableCollection<in V>> Iterable<Result<V, E>>.combineTo(
@@ -283,6 +286,9 @@ public fun <V, E> Iterable<Result<V, E>>.combineErr(): Result<V, List<E>> {
  * - If all results [are errors][Result.isErr], returns [Err] with the [destination].
  * - If any result [is ok][Result.isOk], returns the first [Ok] encountered.
  * - If the iterable is empty, returns [Err] with the (empty) [destination].
+ *
+ * If this function returns early with an [Ok], the errors that were already added to the
+ * [destination] remain in it.
  */
 @IgnorableReturnValue
 public fun <V, E, C : MutableCollection<in E>> Iterable<Result<V, E>>.combineErrTo(

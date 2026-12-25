@@ -7,7 +7,7 @@ import kotlin.contracts.contract
  * Maps this [Result<V, E>][Result] to [Result<U, E>][Result] by either applying the [transform]
  * function to the [value][Result.value] if this result [is ok][Result.isOk], or returning [this].
  *
- * - Elm: [Result.map](http://package.elm-lang.org/packages/elm-lang/core/latest/Result#map)
+ * - Elm: [Result.map](https://package.elm-lang.org/packages/elm-lang/core/latest/Result#map)
  * - Gleam: [result.map](https://hexdocs.pm/gleam_stdlib/gleam/result.html#map)
  * - Haskell: [Data.Bifunctor.first](https://hackage.haskell.org/package/base/docs/Data-Bifunctor.html#v:first)
  * - Rust: [Result.map](https://doc.rust-lang.org/std/result/enum.Result.html#method.map)
@@ -31,7 +31,7 @@ public inline infix fun <V, E, U> Result<V, E>.map(transform: (V) -> U): Result<
  * This function catches any [Throwable] exception thrown by [transform] function and encapsulates
  * it as an [Err].
  *
- * - Elm: [Result.map](http://package.elm-lang.org/packages/elm-lang/core/latest/Result#map)
+ * - Elm: [Result.map](https://package.elm-lang.org/packages/elm-lang/core/latest/Result#map)
  * - Haskell: [Data.Bifunctor.first](https://hackage.haskell.org/package/base/docs/Data-Bifunctor.html#v:first)
  * - Rust: [Result.map](https://doc.rust-lang.org/std/result/enum.Result.html#method.map)
  */
@@ -81,7 +81,7 @@ public fun <V, E> Result<Result<V, E>, E>.flatten(): Result<V, E> {
  *
  * This is functionally equivalent to [andThen].
  *
- * - Elm: [Result.andThen](http://package.elm-lang.org/packages/elm-lang/core/latest/Result#andThen)
+ * - Elm: [Result.andThen](https://package.elm-lang.org/packages/elm-lang/core/latest/Result#andThen)
  * - Gleam: [result.try](https://hexdocs.pm/gleam_stdlib/gleam/result.html#try)
  * - Rust: [Result.and_then](https://doc.rust-lang.org/std/result/enum.Result.html#method.and_then)
  * - Scala: [Either.flatMap](https://www.scala-lang.org/api/scala/util/Either.html#flatMap-36a)
@@ -101,7 +101,7 @@ public inline infix fun <V, E, U> Result<V, E>.flatMap(transform: (V) -> Result<
  *
  * Unlike [mapEither], [success] and [failure] must both return [U].
  *
- * - Elm: [Result.Extra.mapBoth](http://package.elm-lang.org/packages/elm-community/result-extra/latest/Result-Extra#mapBoth)
+ * - Elm: [Result.Extra.mapBoth](https://package.elm-lang.org/packages/elm-community/result-extra/latest/Result-Extra#mapBoth)
  * - Haskell: [Data.Either.either](https://hackage.haskell.org/package/base/docs/Data-Either.html#v:either)
  */
 public inline fun <V, E, U> Result<V, E>.mapBoth(
@@ -128,7 +128,7 @@ public inline fun <V, E, U> Result<V, E>.mapBoth(
  *
  * This is functionally equivalent to [mapBoth].
  *
- * - Elm: [Result.Extra.mapBoth](http://package.elm-lang.org/packages/elm-community/result-extra/latest/Result-Extra#mapBoth)
+ * - Elm: [Result.Extra.mapBoth](https://package.elm-lang.org/packages/elm-community/result-extra/latest/Result-Extra#mapBoth)
  * - Haskell: [Data.Either.either](https://hackage.haskell.org/package/base/docs/Data-Either.html#v:either)
  */
 public inline fun <V, E, U> Result<V, E>.fold(
@@ -150,7 +150,7 @@ public inline fun <V, E, U> Result<V, E>.fold(
  *
  * Unlike [mapEither], [success] and [failure] must both return [U].
  *
- * - Elm: [Result.Extra.mapBoth](http://package.elm-lang.org/packages/elm-community/result-extra/latest/Result-Extra#mapBoth)
+ * - Elm: [Result.Extra.mapBoth](https://package.elm-lang.org/packages/elm-community/result-extra/latest/Result-Extra#mapBoth)
  * - Haskell: [Data.Either.either](https://hackage.haskell.org/package/base/docs/Data-Either.html#v:either)
  */
 public inline fun <V, E, U> Result<V, E>.flatMapBoth(
@@ -175,7 +175,7 @@ public inline fun <V, E, U> Result<V, E>.flatMapBoth(
  *
  * Unlike [mapBoth], [success] and [failure] may either return [U] or [F] respectively.
  *
- * - Haskell: [Data.Bifunctor.Bimap](https://hackage.haskell.org/package/base/docs/Data-Bifunctor.html#v:bimap)
+ * - Haskell: [Data.Bifunctor.bimap](https://hackage.haskell.org/package/base/docs/Data-Bifunctor.html#v:bimap)
  */
 public inline fun <V, E, U, F> Result<V, E>.mapEither(
     success: (V) -> U,
@@ -199,7 +199,7 @@ public inline fun <V, E, U, F> Result<V, E>.mapEither(
  *
  * Unlike [mapBoth], [success] and [failure] may either return [U] or [F] respectively.
  *
- * - Haskell: [Data.Bifunctor.Bimap](https://hackage.haskell.org/package/base/docs/Data-Bifunctor.html#v:bimap)
+ * - Haskell: [Data.Bifunctor.bimap](https://hackage.haskell.org/package/base/docs/Data-Bifunctor.html#v:bimap)
  */
 public inline fun <V, E, U, F> Result<V, E>.flatMapEither(
     success: (V) -> Result<U, F>,
@@ -221,9 +221,9 @@ public inline fun <V, E, U, F> Result<V, E>.flatMapEither(
  * function to the [error][Result.error] if this result [is an error][Result.isErr], or returning
  * [this].
  *
- * - Elm: [Result.mapError](http://package.elm-lang.org/packages/elm-lang/core/latest/Result#mapError)
+ * - Elm: [Result.mapError](https://package.elm-lang.org/packages/elm-lang/core/latest/Result#mapError)
  * - Gleam: [result.map_error](https://hexdocs.pm/gleam_stdlib/gleam/result.html#map_error)
- * - Haskell: [Data.Bifunctor.right](https://hackage.haskell.org/package/base/docs/Data-Bifunctor.html#v:second)
+ * - Haskell: [Data.Bifunctor.second](https://hackage.haskell.org/package/base/docs/Data-Bifunctor.html#v:second)
  * - Rust: [Result.map_err](https://doc.rust-lang.org/std/result/enum.Result.html#method.map_err)
  */
 public inline infix fun <V, E, F> Result<V, E>.mapError(transform: (E) -> F): Result<V, F> {
@@ -357,6 +357,10 @@ public inline fun <V, E> Result<V, E>.toErrorUnless(
 /**
  * Returns the supplied [error] unless this result [is ok][Result.isOk] and the
  * [value][Result.value] is `null`, otherwise [this].
+ *
+ * Unlike [toErrorIf], [toErrorIfNull] and [toErrorUnless], this function does not keep an existing
+ * [error][Result.error]: a result that [is an error][Result.isErr] is replaced by the supplied
+ * [error].
  *
  * @see [toErrorUnless]
  */

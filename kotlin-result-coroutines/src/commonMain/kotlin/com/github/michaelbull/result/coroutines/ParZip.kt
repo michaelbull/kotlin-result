@@ -32,7 +32,7 @@ private suspend inline fun <T, E, V> parZipInternal(
  * Applies the given [transform] function to two [Results][Result] _in parallel_, returning early
  * with the first [Err] if a transformation fails.
  *
- * - Elm: http://package.elm-lang.org/packages/elm-lang/core/latest/Result#map2
+ * - Elm: https://package.elm-lang.org/packages/elm-lang/core/latest/Result#map2
  */
 public suspend fun <T1, T2, E, V> parZip(
     producer1: Producer<T1, E>,
@@ -58,7 +58,7 @@ public suspend fun <T1, T2, E, V> parZip(
  * Applies the given [transform] function to three [Results][Result] _in parallel_, returning early
  * with the first [Err] if a transformation fails.
  *
- * - Elm: http://package.elm-lang.org/packages/elm-lang/core/latest/Result#map3
+ * - Elm: https://package.elm-lang.org/packages/elm-lang/core/latest/Result#map3
  */
 public suspend fun <T1, T2, T3, E, V> parZip(
     producer1: Producer<T1, E>,
@@ -87,7 +87,7 @@ public suspend fun <T1, T2, T3, E, V> parZip(
  * Applies the given [transform] function to four [Results][Result] _in parallel_, returning early
  * with the first [Err] if a transformation fails.
  *
- * - Elm: http://package.elm-lang.org/packages/elm-lang/core/latest/Result#map4
+ * - Elm: https://package.elm-lang.org/packages/elm-lang/core/latest/Result#map4
  */
 public suspend fun <T1, T2, T3, T4, E, V> parZip(
     producer1: Producer<T1, E>,
@@ -119,7 +119,7 @@ public suspend fun <T1, T2, T3, T4, E, V> parZip(
  * Applies the given [transform] function to five [Results][Result] _in parallel_, returning early
  * with the first [Err] if a transformation fails.
  *
- * - Elm: http://package.elm-lang.org/packages/elm-lang/core/latest/Result#map5
+ * - Elm: https://package.elm-lang.org/packages/elm-lang/core/latest/Result#map5
  */
 public suspend fun <T1, T2, T3, T4, T5, E, V> parZip(
     producer1: Producer<T1, E>,

@@ -1,6 +1,6 @@
 # kotlin-result
 
-[![Maven Central](https://img.shields.io/maven-central/v/com.michael-bull.kotlin-result/kotlin-result.svg)](https://search.maven.org/search?q=g:com.michael-bull.kotlin-result)
+[![Maven Central](https://img.shields.io/maven-central/v/com.michael-bull.kotlin-result/kotlin-result.svg)](https://central.sonatype.com/namespace/com.michael-bull.kotlin-result)
 [![CI](https://github.com/michaelbull/kotlin-result/actions/workflows/ci.yaml/badge.svg)](https://github.com/michaelbull/kotlin-result/actions/workflows/ci.yaml)
 [![License](https://img.shields.io/github/license/michaelbull/kotlin-result.svg)](https://github.com/michaelbull/kotlin-result/blob/master/LICENSE)
 
@@ -169,6 +169,9 @@ fun save(id: Long, dto: CustomerDto): Result<Event?, DomainMessage> = binding {
 }
 ```
 
+The short-circuit is an exception that has to reach the `binding` call. Do not call `.bind()` inside
+`kotlin.runCatching`, or inside a `try` that catches `Exception` or `Throwable`.
+
 ### Combining Results
 
 Use [`zip`][result-zip] to combine multiple independent results, returning early with the first
@@ -291,7 +294,7 @@ doc.
 
 > "`kotlin.Result` is half-baked"
 >
-> — [Ilmir Usmanov, JetBrains][stdlib-result-half-baked]
+> \- [Ilmir Usmanov, JetBrains][stdlib-result-half-baked]
 
 This library was created in Oct 2017. The JetBrains team introduced `kotlin.Result` to the standard library in version
 1.3 of the language in Oct 2018 as an experimental feature. Initially, it could not be used as a return type as it was
@@ -300,7 +303,7 @@ This library was created in Oct 2017. The JetBrains team introduced `kotlin.Resu
 Less than one week after stating that they ["do not encourage use of kotlin.Result"][stdlib-result-half-baked], the
 JetBrains team announced that
 they ["will allow returning kotlin.Result from functions"][stdlib-result-return-type-lifted] in version 1.5, releasing
-May 2021 — three years after its introduction in 1.3. At this time, the team were deliberating on whether to guide users
+May 2021, three years after its introduction in 1.3. At this time, the team were deliberating on whether to guide users
 towards contextual receivers to replace the Result paradigm. In later years, the context receivers experiment was
 superseded by context parameters, which are still in an experimental state.
 
@@ -314,7 +317,7 @@ it as a return type for generic business logic.
 
 > "The Result class is not designed to represent domain-specific error conditions."
 >
-> — [Kotlin Evolution and Enhancement Process #127][stdlib-result-keep]
+> \- [Kotlin Evolution and Enhancement Process #127][stdlib-result-keep]
 
 #### Reasons against `kotlin.Result`:
 
@@ -358,7 +361,7 @@ it as a return type for generic business logic.
 > should have been called 'left right thingy'. Then you'd have a better sense of the true semantics; there are no
 > semantics except what you superimpose on top of it."
 >
-> — [Rich Hickey, author of Closure][rich-hickey-maybe-not]
+> \- [Rich Hickey, author of Clojure][rich-hickey-maybe-not]
 
 `Result` is opinionated in name and nature with a strict definition. It models its success as the left generic
 parameter and failure on the right. This decision removes the need for users to choose a "biased" side which is a
@@ -403,7 +406,7 @@ Mappings are available on the [wiki][wiki] to assist those with experience using
 
 Inspiration for this library has been drawn from other languages in which the Result monad is present, including:
 
-- [Elm](http://package.elm-lang.org/packages/elm-lang/core/latest/Result)
+- [Elm](https://package.elm-lang.org/packages/elm-lang/core/latest/Result)
 - [Gleam](https://hexdocs.pm/gleam_stdlib/gleam/result.html)
 - [Haskell](https://hackage.haskell.org/package/base/docs/Data-Either.html)
 - [Rust](https://doc.rust-lang.org/std/result/)
@@ -420,7 +423,7 @@ Improvements on existing solutions such the stdlib include:
 - Extension functions on `Iterable` & `List` for folding, combining, partitioning
 - Consistent naming with existing Result libraries from other languages (e.g. `map`, `mapError`, `mapBoth`, `mapEither`,
   `and`, `andThen`, `or`, `orElse`, `unwrap`)
-- Extensive test suite with almost 100 [unit tests][unit-tests] covering every library method
+- Extensive test suite with over 400 [unit tests][unit-tests] covering every library method
 
 ### 7. Where can I learn more?
 
@@ -447,22 +450,22 @@ information and licensing terms.
 
 [//]: # (@formatter:off)
 [kotlin-native-target-support]: https://kotlinlang.org/docs/native-target-support.html
-[result]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Result.kt#L52
-[result-value]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Result.kt#L58
-[result-error]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Result.kt#L63
+[result]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Result.kt#L61
+[result-value]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Result.kt#L67
+[result-error]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Result.kt#L72
 [result-Ok]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Result.kt#L11
 [result-Err]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Result.kt#L19
 [rop]: https://fsharpforfunandprofit.com/rop/
 [example]: https://github.com/michaelbull/kotlin-result/tree/master/example
-[result-runCatching]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Factory.kt#L11
-[result-toResultOr]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Factory.kt#L46
+[result-runCatching]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Factory.kt#L14
+[result-toResultOr]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Factory.kt#L56
 [result-map]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Map.kt#L15
 [result-mapError]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Map.kt#L229
 [result-mapBoth]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Map.kt#L107
 [result-fold]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Map.kt#L134
 [result-andThen]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/And.kt#L26
 [arrow-anti-pattern]: https://blog.codinghorror.com/flattening-arrow-code/
-[result-binding]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Binding.kt#L28
+[result-binding]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Binding.kt#L43
 [result-zip]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Zip.kt#L14
 [result-zipOrAccumulate]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Zip.kt#L132
 [result-combine]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Iterable.kt
@@ -470,7 +473,7 @@ information and licensing terms.
 [result-filterOk]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Iterable.kt
 [result-filterErr]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Iterable.kt
 [result-iterable]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result/src/commonMain/kotlin/com/github/michaelbull/result/Iterable.kt
-[result-coroutineBinding]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result-coroutines/src/commonMain/kotlin/com/github/michaelbull/result/coroutines/CoroutineBinding.kt#L42
+[result-coroutineBinding]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result-coroutines/src/commonMain/kotlin/com/github/michaelbull/result/coroutines/CoroutineBinding.kt#L54
 [kotlin-coroutineScope]: https://kotlinlang.org/api/kotlinx.coroutines/kotlinx-coroutines-core/kotlinx.coroutines/coroutine-scope.html
 [result-runSuspendCatching]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result-coroutines/src/commonMain/kotlin/com/github/michaelbull/result/coroutines/RunSuspendCatching.kt#L16
 [result-flow]: https://github.com/michaelbull/kotlin-result/blob/master/kotlin-result-coroutines/src/commonMain/kotlin/com/github/michaelbull/result/coroutines/flow/Flow.kt
@@ -493,18 +496,18 @@ information and licensing terms.
 [unit-tests]: https://github.com/michaelbull/kotlin-result/tree/master/kotlin-result/src/commonTest/kotlin/com/github/michaelbull/result
 [github]: https://github.com/michaelbull/kotlin-result
 
-[badge-android]: http://img.shields.io/badge/-android-6EDB8D.svg?style=flat
-[badge-jvm]: http://img.shields.io/badge/-jvm-DB413D.svg?style=flat
-[badge-js]: http://img.shields.io/badge/-js-F8DB5D.svg?style=flat
+[badge-android]: https://img.shields.io/badge/-android-6EDB8D.svg?style=flat
+[badge-jvm]: https://img.shields.io/badge/-jvm-DB413D.svg?style=flat
+[badge-js]: https://img.shields.io/badge/-js-F8DB5D.svg?style=flat
 [badge-nodejs]: https://img.shields.io/badge/-nodejs-68a063.svg?style=flat
-[badge-linux]: http://img.shields.io/badge/-linux-2D3F6C.svg?style=flat
-[badge-windows]: http://img.shields.io/badge/-windows-4D76CD.svg?style=flat
+[badge-linux]: https://img.shields.io/badge/-linux-2D3F6C.svg?style=flat
+[badge-windows]: https://img.shields.io/badge/-windows-4D76CD.svg?style=flat
 [badge-wasm]: https://img.shields.io/badge/-wasm-624FE8.svg?style=flat
-[badge-ios]: http://img.shields.io/badge/-ios-CDCDCD.svg?style=flat
-[badge-mac]: http://img.shields.io/badge/-macos-111111.svg?style=flat
-[badge-tvos]: http://img.shields.io/badge/-tvos-808080.svg?style=flat
-[badge-watchos]: http://img.shields.io/badge/-watchos-C0C0C0.svg?style=flat
+[badge-ios]: https://img.shields.io/badge/-ios-CDCDCD.svg?style=flat
+[badge-mac]: https://img.shields.io/badge/-macos-111111.svg?style=flat
+[badge-tvos]: https://img.shields.io/badge/-tvos-808080.svg?style=flat
+[badge-watchos]: https://img.shields.io/badge/-watchos-C0C0C0.svg?style=flat
 [badge-js-ir]: https://img.shields.io/badge/support-[IR]-AAC4E0.svg?style=flat
-[badge-android-native]: http://img.shields.io/badge/support-[AndroidNative]-6EDB8D.svg?style=flat
-[badge-apple-silicon]: http://img.shields.io/badge/support-[AppleSilicon]-43BBFF.svg?style=flat
+[badge-android-native]: https://img.shields.io/badge/support-[AndroidNative]-6EDB8D.svg?style=flat
+[badge-apple-silicon]: https://img.shields.io/badge/support-[AppleSilicon]-43BBFF.svg?style=flat
 [//]: # (@formatter:on)

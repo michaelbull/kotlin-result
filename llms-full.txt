@@ -1,4 +1,4 @@
-# kotlin-result — Comprehensive API Reference
+# kotlin-result - Comprehensive API Reference
 
 > A Kotlin Multiplatform library providing a `Result<V, E>` monad for modelling success or failure operations.
 
@@ -7,11 +7,11 @@
 `Result<V, E>` is a `@JvmInline value class` that represents either success (`Ok`) or failure (`Err`).
 
 Key properties:
-- **Zero allocation on the Ok path** — Ok values are stored directly in the inlined wrapper
-- **Unconstrained error type** — `E` can be any type (sealed interface, enum, String, etc.)
-- **Kotlin Multiplatform** — supports JVM, JS, Native, and WasmJs
-- **No external dependencies** — the core module depends only on Kotlin stdlib
-- **Kotlin contracts** — enables smart casts after `isOk`/`isErr` checks
+- **No wrapper allocation on the Ok path** - Ok values are stored directly in the inlined wrapper. Primitives box as they would for a nullable type
+- **Unconstrained error type** - `E` can be any type (sealed interface, enum, String, etc.)
+- **Kotlin Multiplatform** - supports JVM, JS, Native, and WasmJs
+- **No external dependencies** - the core module depends only on Kotlin stdlib
+- **Kotlin contracts** - functions that take a lambda declare `callsInPlace`, so smart casts on local variables are kept inside the lambda
 
 Inspired by Rust's `Result`, Elm's `Result`, and Haskell's `Either`.
 
@@ -39,8 +39,8 @@ dependencies {
 
 ## Modules
 
-- **`kotlin-result`** — Core library. Contains the `Result<V, E>` value class and all extension functions. Zero external dependencies.
-- **`kotlin-result-coroutines`** — Coroutine extensions. Depends on `kotlin-result` and `kotlinx-coroutines`. Provides `coroutineBinding`, `runSuspendCatching`, `parZip`, and Flow extensions.
+- **`kotlin-result`** - Core library. Contains the `Result<V, E>` value class and all extension functions. Zero external dependencies.
+- **`kotlin-result-coroutines`** - Coroutine extensions. Depends on `kotlin-result` and `kotlinx-coroutines`. Provides `coroutineBinding`, `runSuspendCatching`, `parZip`, and Flow extensions.
 
 ## Creating Results
 
@@ -68,7 +68,7 @@ Returns a Result that is Ok and contains the given value.
 Returns a Result that is Err and contains the given error.
 
 `inline fun <V> runCatching(block: () -> V): Result<V, Throwable>`
-Calls the block and returns its result, catching any Throwable as an Err.
+Calls the block and returns its result, catching any Throwable as an Err. A `BindingException` is rethrown, so a failed `bind()` inside the block still short-circuits the enclosing `binding`.
 
 `inline infix fun <T, V> T.runCatching(block: T.() -> V): Result<V, Throwable>`
 Calls the block with `this` as its receiver, catching any Throwable as an Err.
@@ -81,8 +81,8 @@ Converts a nullable value to a Result. Returns Ok if non-null, otherwise Err wit
 ```kotlin
 val result: Result<Int, String> = Ok(42)
 
-result.value   // 42 (unsafe — only valid when isOk is true)
-result.error   // (unsafe — only valid when isErr is true)
+result.value   // 42 (unsafe - only valid when isOk is true)
+result.error   // (unsafe - only valid when isErr is true)
 result.isOk    // true
 result.isErr   // false
 
@@ -90,13 +90,21 @@ result.isErr   // false
 val (value, error) = result  // value: Int? = 42, error: String? = null
 ```
 
+On Kotlin 2.5 and later, write this destructuring with square brackets: `val [value, error] = result`. Kotlin 2.5 reserves the parenthesised form for name-based destructuring in a later release, where `value` and `error` would be looked up as the properties of `Result`, which require opt-in. The bracket form is always positional and calls `component1()` and `component2()`.
+
 Properties:
-- `val value: V` — the Ok value (annotated `@UnsafeResultValueAccess`, only access after confirming `isOk`)
-- `val error: E` — the Err error (annotated `@UnsafeResultErrorAccess`, only access after confirming `isErr`)
-- `val isOk: Boolean` — true if this Result is Ok
-- `val isErr: Boolean` — true if this Result is Err
-- `operator fun component1(): V?` — the value if Ok, otherwise null
-- `operator fun component2(): E?` — the error if Err, otherwise null
+- `val value: V` - the Ok value (annotated `@UnsafeResultValueAccess`, only access after confirming `isOk`)
+- `val error: E` - the Err error (annotated `@UnsafeResultErrorAccess`, only access after confirming `isErr`)
+- `val isOk: Boolean` - true if this Result is Ok
+- `val isErr: Boolean` - true if this Result is Err
+- `operator fun component1(): V?` - the value if Ok, otherwise null
+- `operator fun component2(): E?` - the error if Err, otherwise null
+
+Unchecked casts:
+
+`inline fun <V, E, U> Result<V, E>.asOk(): Result<U, Nothing>`
+`inline fun <V, E, F> Result<V, E>.asErr(): Result<Nothing, F>`
+Re-type a Result without re-wrapping it, for use inside an explicit `isOk`/`isErr` guard. Nothing is checked: calling `asOk()` on an Err, or `asErr()` on an Ok, returns a Result whose type no longer matches its contents, which typically fails later with a `ClassCastException`. Prefer `map`, `mapError` and the other transformations.
 
 ## Extracting Values
 
@@ -203,7 +211,7 @@ Transforms the Ok value, or applies the default function to the error.
 
 ### transpose
 
-`inline fun <V, E> Result<V?, E>.transpose(): Result<V, E>?`
+`fun <V, E> Result<V?, E>.transpose(): Result<V, E>?`
 Transposes `Result<V?, E>` to `Result<V, E>?`. Returns null if Ok with a null value.
 
 ### flatten
@@ -340,6 +348,8 @@ Returns the value if Ok, otherwise throws `UnwrapException`.
 `inline infix fun <V, E> Result<V, E>.expect(message: () -> Any): V`
 Returns the value if Ok, otherwise throws `UnwrapException` with the given message.
 
+The message of an `UnwrapException` includes the `toString()` of the error (or of the value, for `unwrapError`/`expectError`), so it can reach logs. If the error is a `Throwable`, it is the `cause` of the exception.
+
 ### unwrapError / expectError
 
 `fun <V, E> Result<V, E>.unwrapError(): E`
@@ -371,13 +381,18 @@ val result: Result<User, FormError> = binding {
 `inline fun <V, E> binding(crossinline block: BindingScope<E>.() -> V): Result<V, E>`
 Calls the block with BindingScope as its receiver. Inside the block, call `.bind()` on any `Result<V, E>` to unwrap the Ok value or short-circuit with the Err.
 
-`@BindingDsl interface BindingScope<E>` — provides the `fun <V> Result<V, E>.bind(): V` extension. Annotated with `@BindingDsl` (a `@DslMarker`) to prevent nested `binding`/`coroutineBinding` blocks from implicitly resolving `bind()` to an outer scope — the compiler will require explicit qualification (e.g. `this@binding`) if the error types differ.
+`class BindingException : Exception`
+Thrown by `bind()` to short-circuit the block. It is control flow and must reach the `binding` call: do not call `bind()` inside `kotlin.runCatching` or inside a `try` that catches `Exception` or `Throwable`. If it is caught inside the block, `binding` still returns the first Err that was bound, but the code after the failed `bind()` has run. This library's `runCatching`, `mapCatching` and `recoverCatching` rethrow it.
+
+Off the JVM, throwing the exception makes a failed `bind()` far more expensive than a successful one. Where errors are frequent (validating every element of a large collection), prefer `andThen`, `zip` and the `try*` functions, which do not throw.
+
+`@BindingDsl interface BindingScope<E>` - provides the `fun <V> Result<V, E>.bind(): V` extension. Annotated with `@BindingDsl` (a `@DslMarker`) to prevent nested `binding`/`coroutineBinding` blocks from implicitly resolving `bind()` to an outer scope - the compiler will require explicit qualification (e.g. `this@binding`) if the error types differ.
 
 ## Zip
 
 ### zip (fail-fast)
 
-Applies a transform to multiple Results, returning early with the first Err if any fails. Available in 2–5 arity.
+Applies a transform to multiple Results, returning early with the first Err if any fails. Available in 2-5 arity.
 
 ```kotlin
 val result: Result<String, MyError> = zip(
@@ -395,7 +410,7 @@ val result: Result<String, MyError> = zip(
 
 ### zipOrAccumulate (error accumulation)
 
-Evaluates all producers regardless of failure and collects all errors into a List. Available in 2–5 arity.
+Evaluates all producers regardless of failure and collects all errors into a List. Available in 2-5 arity.
 
 ```kotlin
 val result: Result<User, List<ValidationError>> = zipOrAccumulate(
@@ -418,33 +433,33 @@ Extensions on `Iterable<Result<V, E>>` for working with collections of Results.
 
 ### Querying
 
-`fun <V, E> Iterable<Result<V, E>>.allOk(): Boolean` — true if every element is Ok.
-`fun <V, E> Iterable<Result<V, E>>.allErr(): Boolean` — true if every element is Err.
-`fun <V, E> Iterable<Result<V, E>>.anyOk(): Boolean` — true if at least one element is Ok.
-`fun <V, E> Iterable<Result<V, E>>.anyErr(): Boolean` — true if at least one element is Err.
-`fun <V, E> Iterable<Result<V, E>>.countOk(): Int` — number of Ok elements.
-`fun <V, E> Iterable<Result<V, E>>.countErr(): Int` — number of Err elements.
+`fun <V, E> Iterable<Result<V, E>>.allOk(): Boolean` - true if every element is Ok.
+`fun <V, E> Iterable<Result<V, E>>.allErr(): Boolean` - true if every element is Err.
+`fun <V, E> Iterable<Result<V, E>>.anyOk(): Boolean` - true if at least one element is Ok.
+`fun <V, E> Iterable<Result<V, E>>.anyErr(): Boolean` - true if at least one element is Err.
+`fun <V, E> Iterable<Result<V, E>>.countOk(): Int` - number of Ok elements.
+`fun <V, E> Iterable<Result<V, E>>.countErr(): Int` - number of Err elements.
 
 ### Filtering
 
-`fun <V, E> Iterable<Result<V, E>>.filterOk(): List<V>` — extracts all Ok values.
-`fun <V, E> Iterable<Result<V, E>>.filterErr(): List<E>` — extracts all Err errors.
-`fun <V, E, C : MutableCollection<in V>> Iterable<Result<V, E>>.filterOkTo(destination: C): C` — appends Ok values to destination.
-`fun <V, E, C : MutableCollection<in E>> Iterable<Result<V, E>>.filterErrTo(destination: C): C` — appends Err errors to destination.
+`fun <V, E> Iterable<Result<V, E>>.filterOk(): List<V>` - extracts all Ok values.
+`fun <V, E> Iterable<Result<V, E>>.filterErr(): List<E>` - extracts all Err errors.
+`fun <V, E, C : MutableCollection<in V>> Iterable<Result<V, E>>.filterOkTo(destination: C): C` - appends Ok values to destination.
+`fun <V, E, C : MutableCollection<in E>> Iterable<Result<V, E>>.filterErrTo(destination: C): C` - appends Err errors to destination.
 
 ### Side Effects
 
-`inline fun <V, E> Iterable<Result<V, E>>.onEachOk(action: (V) -> Unit): Iterable<Result<V, E>>` — performs action on each Ok value.
-`inline fun <V, E> Iterable<Result<V, E>>.onEachOkIndexed(action: (index: Int, V) -> Unit): Iterable<Result<V, E>>` — performs action on each Ok value with index.
-`inline fun <V, E> Iterable<Result<V, E>>.onEachErr(action: (E) -> Unit): Iterable<Result<V, E>>` — performs action on each Err error.
-`inline fun <V, E> Iterable<Result<V, E>>.onEachErrIndexed(action: (index: Int, E) -> Unit): Iterable<Result<V, E>>` — performs action on each Err error with index.
+`inline fun <V, E> Iterable<Result<V, E>>.onEachOk(action: (V) -> Unit): Iterable<Result<V, E>>` - performs action on each Ok value.
+`inline fun <V, E> Iterable<Result<V, E>>.onEachOkIndexed(action: (index: Int, V) -> Unit): Iterable<Result<V, E>>` - performs action on each Ok value with index.
+`inline fun <V, E> Iterable<Result<V, E>>.onEachErr(action: (E) -> Unit): Iterable<Result<V, E>>` - performs action on each Err error.
+`inline fun <V, E> Iterable<Result<V, E>>.onEachErrIndexed(action: (index: Int, E) -> Unit): Iterable<Result<V, E>>` - performs action on each Err error with index.
 
 ### Combining
 
-`fun <V, E> Iterable<Result<V, E>>.combine(): Result<List<V>, E>` — combines into a single Result; returns first Err if any.
-`fun <V, E, C : MutableCollection<in V>> Iterable<Result<V, E>>.combineTo(destination: C): Result<C, E>` — combines into destination collection.
-`fun <V, E> Iterable<Result<V, E>>.combineErr(): Result<V, List<E>>` — combines errors into a single Result; returns first Ok if any.
-`fun <V, E, C : MutableCollection<in E>> Iterable<Result<V, E>>.combineErrTo(destination: C): Result<V, C>` — combines errors into destination collection.
+`fun <V, E> Iterable<Result<V, E>>.combine(): Result<List<V>, E>` - combines into a single Result; returns first Err if any.
+`fun <V, E, C : MutableCollection<in V>> Iterable<Result<V, E>>.combineTo(destination: C): Result<C, E>` - combines into destination collection.
+`fun <V, E> Iterable<Result<V, E>>.combineErr(): Result<V, List<E>>` - combines errors into a single Result; returns first Ok if any.
+`fun <V, E, C : MutableCollection<in E>> Iterable<Result<V, E>>.combineErrTo(destination: C): Result<V, C>` - combines errors into destination collection.
 
 Vararg convenience functions:
 `fun <V, E, R : Result<V, E>> combine(vararg results: R): Result<List<V>, E>`
@@ -452,14 +467,14 @@ Vararg convenience functions:
 
 ### Partitioning
 
-`fun <V, E> Iterable<Result<V, E>>.partition(): Pair<List<V>, List<E>>` — splits into Ok values and Err errors.
-`fun <V, E, CV : MutableCollection<in V>, CE : MutableCollection<in E>> Iterable<Result<V, E>>.partitionTo(first: CV, second: CE): Pair<CV, CE>` — partitions into destination collections.
-`fun <V, E, R : Result<V, E>> partition(vararg results: R): Pair<List<V>, List<E>>` — vararg convenience.
+`fun <V, E> Iterable<Result<V, E>>.partition(): Pair<List<V>, List<E>>` - splits into Ok values and Err errors.
+`fun <V, E, CV : MutableCollection<in V>, CE : MutableCollection<in E>> Iterable<Result<V, E>>.partitionTo(first: CV, second: CE): Pair<CV, CE>` - partitions into destination collections.
+`fun <V, E, R : Result<V, E>> partition(vararg results: R): Pair<List<V>, List<E>>` - vararg convenience.
 
 ### Extracting
 
-`fun <V, E, R : Result<V, E>> valuesOf(vararg results: R): List<V>` — extracts Ok values from vararg results.
-`fun <V, E, R : Result<V, E>> errorsOf(vararg results: R): List<E>` — extracts Err errors from vararg results.
+`fun <V, E, R : Result<V, E>> valuesOf(vararg results: R): List<V>` - extracts Ok values from vararg results.
+`fun <V, E, R : Result<V, E>> errorsOf(vararg results: R): List<E>` - extracts Err errors from vararg results.
 
 ## Fallible Collection Operations
 
@@ -541,10 +556,10 @@ Accumulates from right to left with a fallible operation.
 
 ### tryReduce
 
-`inline fun <T, E> Iterable<T>.tryReduce(operation: (acc: T, T) -> Result<T, E>): Result<T, E>?`
+`inline fun <S, T : S, E> Iterable<T>.tryReduce(operation: (acc: S, T) -> Result<S, E>): Result<S, E>?`
 Reduces from left to right with a fallible operation. Returns null if empty.
 
-`inline fun <T, E> Iterable<T>.tryReduceIndexed(operation: (index: Int, acc: T, T) -> Result<T, E>): Result<T, E>?`
+`inline fun <S, T : S, E> Iterable<T>.tryReduceIndexed(operation: (index: Int, acc: S, T) -> Result<S, E>): Result<S, E>?`
 Reduces with index. The index starts at 1 (element at index 0 is the initial accumulator).
 
 ### tryRunningFold
@@ -612,19 +627,22 @@ val result: Result<Int, MyError> = coroutineBinding {
 }
 ```
 
-`@BindingDsl interface CoroutineBindingScope<E> : CoroutineScope` — provides `suspend fun <V> Result<V, E>.bind(): V` and `fun <V> async(context, start, block: suspend CoroutineScope.() -> Result<V, E>): Deferred<V>`. The `async` member shadows `CoroutineScope.async` when the block returns a `Result`, automatically calling `bind()` inside the coroutine. This provides early cancellation on error and prevents the sequential-execution trap of `async { ... }.await().bind()`. Shares the `@BindingDsl` marker with `BindingScope` to prevent implicit outer-scope `bind()` in nested blocks.
+`@BindingDsl interface CoroutineBindingScope<E> : CoroutineScope` - provides `suspend fun <V> Result<V, E>.bind(): V` and `fun <V> async(context, start, block: suspend CoroutineScope.() -> Result<V, E>): Deferred<V>`. The `async` member shadows `CoroutineScope.async` when the block returns a `Result`, automatically calling `bind()` inside the coroutine. This provides early cancellation on error and prevents the sequential-execution trap of `async { ... }.await().bind()`. Shares the `@BindingDsl` marker with `BindingScope` to prevent implicit outer-scope `bind()` in nested blocks.
+
+`class BindingCancellationException : CancellationException`
+Thrown by `bind()` inside `coroutineBinding`, and used as the cause when the scope is cancelled. Like `BindingException`, it is control flow and must reach the `coroutineBinding` call: code that catches `CancellationException`, `Exception` or `Throwable` around a `bind()` must rethrow it.
 
 ### runSuspendCatching
 
 `inline fun <V> runSuspendCatching(block: () -> V): Result<V, Throwable>`
-Like `runCatching`, but rethrows `CancellationException` to preserve structured concurrency.
+Like `runCatching`, but rethrows `CancellationException` to preserve structured concurrency. A `withTimeout` that expires inside the block throws a `CancellationException` too, so it is rethrown and cancels the caller without an error being reported. To get a timeout as a value, use `withTimeoutOrNull` inside the block.
 
 `inline infix fun <T, V> T.runSuspendCatching(block: T.() -> V): Result<V, Throwable>`
 Receiver form of `runSuspendCatching`.
 
 ### parZip
 
-Applies a transform to multiple Results in parallel, returning early with the first Err. Uses `coroutineBinding` internally. Available in 2–5 arity.
+Applies a transform to multiple Results in parallel, returning early with the first Err. Uses `coroutineBinding` internally. Available in 2-5 arity.
 
 ```kotlin
 val result = parZip(
@@ -642,31 +660,31 @@ val result = parZip(
 
 #### Filtering
 
-`fun <V, E> Flow<Result<V, E>>.filterOk(): Flow<V>` — emits only Ok values.
-`fun <V, E> Flow<Result<V, E>>.filterErr(): Flow<E>` — emits only Err errors.
+`fun <V, E> Flow<Result<V, E>>.filterOk(): Flow<V>` - emits only Ok values.
+`fun <V, E> Flow<Result<V, E>>.filterErr(): Flow<E>` - emits only Err errors.
 
 #### Side Effects
 
-`inline fun <V, E> Flow<Result<V, E>>.onEachOk(crossinline action: suspend (V) -> Unit): Flow<Result<V, E>>` — invokes action on each Ok value.
-`inline fun <V, E> Flow<Result<V, E>>.onEachErr(crossinline action: suspend (E) -> Unit): Flow<Result<V, E>>` — invokes action on each Err error.
+`inline fun <V, E> Flow<Result<V, E>>.onEachOk(crossinline action: suspend (V) -> Unit): Flow<Result<V, E>>` - invokes action on each Ok value.
+`inline fun <V, E> Flow<Result<V, E>>.onEachErr(crossinline action: suspend (E) -> Unit): Flow<Result<V, E>>` - invokes action on each Err error.
 
 #### Querying
 
-`suspend fun <V, E> Flow<Result<V, E>>.allOk(): Boolean` — true if all elements are Ok.
-`suspend fun <V, E> Flow<Result<V, E>>.allErr(): Boolean` — true if all elements are Err.
-`suspend fun <V, E> Flow<Result<V, E>>.anyOk(): Boolean` — true if any element is Ok.
-`suspend fun <V, E> Flow<Result<V, E>>.anyErr(): Boolean` — true if any element is Err.
-`suspend fun <V, E> Flow<Result<V, E>>.countOk(): Int` — number of Ok elements.
-`suspend fun <V, E> Flow<Result<V, E>>.countErr(): Int` — number of Err elements.
+`suspend fun <V, E> Flow<Result<V, E>>.allOk(): Boolean` - true if all elements are Ok.
+`suspend fun <V, E> Flow<Result<V, E>>.allErr(): Boolean` - true if all elements are Err.
+`suspend fun <V, E> Flow<Result<V, E>>.anyOk(): Boolean` - true if any element is Ok.
+`suspend fun <V, E> Flow<Result<V, E>>.anyErr(): Boolean` - true if any element is Err.
+`suspend fun <V, E> Flow<Result<V, E>>.countOk(): Int` - number of Ok elements.
+`suspend fun <V, E> Flow<Result<V, E>>.countErr(): Int` - number of Err elements.
 
 #### Combining
 
-`suspend fun <V, E> Flow<Result<V, E>>.combine(): Result<List<V>, E>` — combines into a single Result.
-`suspend fun <V, E> Flow<Result<V, E>>.combineErr(): Result<V, List<E>>` — combines errors into a single Result.
+`suspend fun <V, E> Flow<Result<V, E>>.combine(): Result<List<V>, E>` - combines into a single Result.
+`suspend fun <V, E> Flow<Result<V, E>>.combineErr(): Result<V, List<E>>` - combines errors into a single Result.
 
 #### Partitioning
 
-`suspend fun <V, E> Flow<Result<V, E>>.partition(): Pair<List<V>, List<E>>` — splits into Ok values and Err errors.
+`suspend fun <V, E> Flow<Result<V, E>>.partition(): Pair<List<V>, List<E>>` - splits into Ok values and Err errors.
 
 #### toFlow
 
@@ -690,7 +708,10 @@ These are `suspend` functions on `Flow<T>` where each operation's callback is `s
 `suspend inline fun <T, U, E> Flow<T>.tryFlatMap(crossinline transform: suspend (T) -> Result<Iterable<U>, E>): Result<List<U>, E>`
 `suspend inline fun <V, E> Flow<V>.tryCollect(crossinline action: suspend (V) -> Result<*, E>): Result<Unit, E>`
 `suspend inline fun <T, R, E> Flow<T>.tryFold(initial: R, crossinline operation: suspend (acc: R, T) -> Result<R, E>): Result<R, E>`
-`suspend inline fun <T, E> Flow<T>.tryReduce(crossinline operation: suspend (acc: T, T) -> Result<T, E>): Result<T, E>?`
+`suspend inline fun <S, T : S, E> Flow<T>.tryReduce(crossinline operation: suspend (acc: S, T) -> Result<S, E>): Result<S, E>?`
+`suspend inline fun <T, R, E> Flow<T>.tryRunningFold(initial: R, crossinline operation: suspend (acc: R, T) -> Result<R, E>): Result<List<R>, E>`
+`suspend inline fun <T, R, E> Flow<T>.tryScan(initial: R, crossinline operation: suspend (acc: R, T) -> Result<R, E>): Result<List<R>, E>`
+`suspend inline fun <S, T : S, E> Flow<T>.tryRunningReduce(crossinline operation: suspend (acc: S, T) -> Result<S, E>): Result<List<S>, E>`
 `suspend inline fun <T, E> Flow<T>.tryFirstOrNull(crossinline predicate: suspend (T) -> Result<Boolean, E>): Result<T, E>?`
 `suspend inline fun <T, E> Flow<T>.tryLastOrNull(crossinline predicate: suspend (T) -> Result<Boolean, E>): Result<T, E>?`
 `suspend inline fun <T, K, V, E> Flow<T>.tryAssociate(crossinline transform: suspend (T) -> Result<Pair<K, V>, E>): Result<Map<K, V>, E>`
@@ -789,7 +810,7 @@ suspend fun fetchData(url: String): Result<Data, Throwable> {
 }
 ```
 
-`runCatching` catches *every* `Throwable` and fixes the error type to `Throwable`. Reserve it for opaque boundaries whose failure modes you can't enumerate (third-party clients, platform calls). When you know the specific exception a call throws, prefer a narrow `try`/`catch` that returns a typed error — it can't accidentally swallow an unrelated bug, and it hands callers a meaningful error to `when` on instead of a bare `Throwable`:
+`runCatching` catches *every* `Throwable` and fixes the error type to `Throwable`. Reserve it for opaque boundaries whose failure modes you can't enumerate (third-party clients, platform calls). When you know the specific exception a call throws, prefer a narrow `try`/`catch` that returns a typed error - it can't accidentally swallow an unrelated bug, and it hands callers a meaningful error to `when` on instead of a bare `Throwable`:
 
 ```kotlin
 sealed interface UriError {
@@ -832,28 +853,28 @@ suspend fun loadDashboard(userId: Long): Result<Dashboard, AppError> = coroutine
 
 ## Best Practices
 
-1. **Model errors as sealed interfaces** — gives exhaustive `when` checks and makes error handling explicit.
-2. **Prefer `binding` over nested `andThen`** — `binding` reads more naturally for multi-step operations.
-3. **Use `runSuspendCatching` in coroutines** — never use `runCatching` in suspend functions, as it silently catches `CancellationException`.
-4. **Use `zipOrAccumulate` for validation** — collects all errors rather than stopping at the first.
-5. **Convert exceptions at the boundary** — use `runCatching`/`mapError` at the edge and propagate typed errors internally.
-6. **Use `coroutineBinding` for concurrent operations** — it cancels sibling coroutines on first failure.
-7. **Use `tryMap`/`tryFilter` for fallible collection processing** — cleaner than manual loop-and-accumulate patterns.
-8. **Prefer `getOrElse` over `unwrap`** — `unwrap` throws on Err; `getOrElse` provides a safe fallback.
-9. **Use `toResultOr` to convert nullables** — `nullableValue.toResultOr { MyError.NotFound }` is idiomatic.
-10. **Keep error types narrow** — each function should return the most specific error type it can produce.
-11. **Catch the specific exception, not `Throwable`** — when a call throws a known exception, wrap it in a narrow `try`/`catch` that returns a typed `Err`. Reserve `runCatching` (which catches every `Throwable` and yields `Throwable` as the error) for opaque boundaries whose failures you can't enumerate.
-12. **Return `Result`, not a nullable, when a failure has a reason** — a `null` says *that* something failed, never *why*. If a function can fail for several distinct reasons, model them as a sealed error and return `Result<T, E>` so callers can explain or recover per cause. (A plain lookup that's merely absent, with nothing to explain, can still return a nullable — see anti-pattern 4.)
+1. **Model errors as sealed interfaces** - gives exhaustive `when` checks and makes error handling explicit.
+2. **Prefer `binding` over nested `andThen`** - `binding` reads more naturally for multi-step operations.
+3. **Use `runSuspendCatching` in coroutines** - never use `runCatching` in suspend functions, as it silently catches `CancellationException`.
+4. **Use `zipOrAccumulate` for validation** - collects all errors rather than stopping at the first.
+5. **Convert exceptions at the boundary** - use `runCatching`/`mapError` at the edge and propagate typed errors internally.
+6. **Use `coroutineBinding` for concurrent operations** - it cancels sibling coroutines on first failure.
+7. **Use `tryMap`/`tryFilter` for fallible collection processing** - cleaner than manual loop-and-accumulate patterns.
+8. **Prefer `getOrElse` over `unwrap`** - `unwrap` throws on Err; `getOrElse` provides a safe fallback.
+9. **Use `toResultOr` to convert nullables** - `nullableValue.toResultOr { MyError.NotFound }` is idiomatic.
+10. **Keep error types narrow** - each function should return the most specific error type it can produce.
+11. **Catch the specific exception, not `Throwable`** - when a call throws a known exception, wrap it in a narrow `try`/`catch` that returns a typed `Err`. Reserve `runCatching` (which catches every `Throwable` and yields `Throwable` as the error) for opaque boundaries whose failures you can't enumerate.
+12. **Return `Result`, not a nullable, when a failure has a reason** - a `null` says *that* something failed, never *why*. If a function can fail for several distinct reasons, model them as a sealed error and return `Result<T, E>` so callers can explain or recover per cause. (A plain lookup that's merely absent, with nothing to explain, can still return a nullable - see anti-pattern 4.)
 
 ## Anti-patterns
 
-1. **Don't use `runCatching` in suspend functions** — use `runSuspendCatching` to avoid swallowing `CancellationException`.
-2. **Don't use `unwrap()` in production code** — prefer `getOrElse`, `getOrThrow`, or `binding`/`bind()` for safe unwrapping.
-3. **Don't nest Results** (`Result<Result<V, E>, E>`) — use `flatMap`/`andThen` or `flatten()` instead.
-4. **Don't ignore the error type** — avoid `Result<V, Unit>` or `Result<V, Nothing>`; use `Boolean` or nullable return types if there's no meaningful error.
-5. **Don't pass `Result::isOk` as a property reference to Flow suspend predicates** — Flow's `firstOrNull` predicate is `suspend (T) -> Boolean`, which is incompatible with property references. Use a lambda instead: `{ it.isOk }`.
-6. **Don't reach for `runCatching` when you know the exception** — catching `Throwable` swallows unrelated bugs (`NullPointerException`, `OutOfMemoryError`) and discards the failure's identity. Catch the specific exception and return a typed error.
-7. **Don't collapse multiple failure causes into a `null`** — a chain of `?: return null` across distinct failure points (e.g. "no account", "malformed URL", "no token") throws away *why* it failed and forces every caller to guess. Return `Result<T, SealedError>` so each cause is nameable.
+1. **Don't use `runCatching` in suspend functions** - use `runSuspendCatching` to avoid swallowing `CancellationException`.
+2. **Don't use `unwrap()` in production code** - prefer `getOrElse`, `getOrThrow`, or `binding`/`bind()` for safe unwrapping.
+3. **Don't nest Results** (`Result<Result<V, E>, E>`) - use `flatMap`/`andThen` or `flatten()` instead.
+4. **Don't ignore the error type** - avoid `Result<V, Unit>` or `Result<V, Nothing>`; use `Boolean` or nullable return types if there's no meaningful error.
+5. **Don't pass `Result::isOk` as a property reference to Flow suspend predicates** - Flow's `firstOrNull` predicate is `suspend (T) -> Boolean`, which is incompatible with property references. Use a lambda instead: `{ it.isOk }`.
+6. **Don't reach for `runCatching` when you know the exception** - catching `Throwable` swallows unrelated bugs (`NullPointerException`, `OutOfMemoryError`) and discards the failure's identity. Catch the specific exception and return a typed error.
+7. **Don't collapse multiple failure causes into a `null`** - a chain of `?: return null` across distinct failure points (e.g. "no account", "malformed URL", "no token") throws away *why* it failed and forces every caller to guess. Return `Result<T, SealedError>` so each cause is nameable.
 
 ## Differences from kotlin.Result
 
@@ -869,4 +890,4 @@ suspend fun loadDashboard(userId: Long): Result<Dashboard, AppError> = coroutine
 | Error accumulation | `zipOrAccumulate` | Not available |
 | Collection ops | `tryMap`, `tryFilter`, `combine`, etc. | Not available |
 | Multiplatform | Full (JVM, JS, Native, WasmJs) | Full |
-| Return type restriction | None | Cannot be used as a direct return type of Kotlin functions |
+| Return type restriction | None | None since Kotlin 1.5 |

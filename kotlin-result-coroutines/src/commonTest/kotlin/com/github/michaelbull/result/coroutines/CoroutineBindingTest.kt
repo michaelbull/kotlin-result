@@ -3,10 +3,14 @@ package com.github.michaelbull.result.coroutines
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
+import com.github.michaelbull.result.getError
 import com.github.michaelbull.result.getOr
 import com.github.michaelbull.result.runCatching
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -213,6 +217,33 @@ class CoroutineBindingTest {
         assertEquals(
             expected = Err(BindingError.BindingErrorA),
             actual = result,
+        )
+    }
+
+    @Test
+    fun returnsBoundErrIfManyAsyncBindsFailConcurrently() = runTest {
+        val errors = (0..<8).toList()
+
+        val results = withContext(Dispatchers.Default) {
+            (1..2_000).map {
+                coroutineBinding<Unit, Int> {
+                    val gate = CompletableDeferred<Unit>()
+
+                    for (error in errors) {
+                        val _ = async {
+                            gate.await()
+                            Err(error)
+                        }
+                    }
+
+                    val _ = gate.complete(Unit)
+                }
+            }
+        }
+
+        assertEquals(
+            expected = emptyList(),
+            actual = results.filterNot { result -> result.getError() in errors },
         )
     }
 

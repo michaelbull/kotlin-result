@@ -6,6 +6,7 @@ import com.github.michaelbull.result.Result
 import com.github.michaelbull.result.asErr
 import com.github.michaelbull.result.binding
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -13,8 +14,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlin.contracts.InvocationKind
 import kotlin.contracts.contract
 import kotlin.coroutines.CoroutineContext
@@ -187,7 +186,13 @@ internal class CoroutineBindingScopeImpl<E>(
     private val delegate: CoroutineScope,
 ) : CoroutineBindingScope<E>, CoroutineScope by delegate {
 
-    private val mutex = Mutex()
+    /**
+     * Completed by the first [bind] that fails. [CompletableJob.complete] returns `true` to
+     * exactly one caller, however many coroutines fail at the same time, so that caller alone
+     * writes the [result] and cancels the scope.
+     */
+    private val failed: CompletableJob = Job()
+
     var result: Result<Nothing, E>? = null
 
     override fun <V> async(
@@ -204,14 +209,18 @@ internal class CoroutineBindingScopeImpl<E>(
         return if (isOk) {
             value
         } else {
-            mutex.withLock {
-                if (result == null) {
-                    result = this.asErr()
-                    coroutineContext.cancel(BindingCancellationException())
-                }
-
-                throw BindingCancellationException()
-            }
+            fail(this.asErr())
         }
+    }
+
+    private fun fail(error: Result<Nothing, E>): Nothing {
+        val exception = BindingCancellationException()
+
+        if (failed.complete()) {
+            result = error
+            coroutineContext.cancel(exception)
+        }
+
+        throw exception
     }
 }

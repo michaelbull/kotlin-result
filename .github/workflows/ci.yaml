@@ -48,6 +48,10 @@ jobs:
       - name: Build with Gradle Wrapper
         run: ./gradlew ${{ matrix.tasks }}
 
+      - name: Stop Gradle Daemon
+        if: runner.os == 'Windows'
+        run: ./gradlew --stop
+
   publish:
     name: Publish on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
@@ -103,3 +107,7 @@ jobs:
           ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyId: ${{ secrets.SIGNING_KEY_ID }}
           ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_KEY_PASSWORD }}
+
+      - name: Stop Gradle Daemon
+        if: runner.os == 'Windows'
+        run: ./gradlew --stop

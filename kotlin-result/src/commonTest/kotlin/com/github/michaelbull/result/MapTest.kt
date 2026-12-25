@@ -188,6 +188,78 @@ class MapTest {
         }
     }
 
+    class FlatMap {
+
+        @Test
+        fun returnsTransformedValueIfOk() {
+            val value: Result<Int, Long> = Ok(50)
+
+            val result: Result<String, Long> = value.flatMap { Ok("good $it") }
+
+            assertEquals(
+                expected = Ok("good 50"),
+                actual = result,
+            )
+        }
+
+        @Test
+        fun returnsTransformedErrorIfTransformFailed() {
+            val value: Result<Int, Long> = Ok(50)
+
+            val result: Result<String, Long> = value.flatMap { Err(it + 1L) }
+
+            assertEquals(
+                expected = Err(51L),
+                actual = result,
+            )
+        }
+
+        @Test
+        fun returnsErrorIfErr() {
+            val value: Result<Int, Long> = Err(20)
+
+            val result: Result<String, Long> = value.flatMap { Ok("good $it") }
+
+            assertEquals(
+                expected = Err(20L),
+                actual = result,
+            )
+        }
+    }
+
+    class Fold {
+
+        @Test
+        fun returnsTransformedValueIfOk() {
+            val value: Result<Int, Long> = Ok(50)
+
+            val result: String = value.fold(
+                success = { "good $it" },
+                failure = { "bad $it" },
+            )
+
+            assertEquals(
+                expected = "good 50",
+                actual = result,
+            )
+        }
+
+        @Test
+        fun returnsTransformedErrorIfErr() {
+            val value: Result<Int, Long> = Err(20)
+
+            val result: String = value.fold(
+                success = { "good $it" },
+                failure = { "bad $it" },
+            )
+
+            assertEquals(
+                expected = "bad 20",
+                actual = result,
+            )
+        }
+    }
+
     class FlatMapBoth {
 
         @Test

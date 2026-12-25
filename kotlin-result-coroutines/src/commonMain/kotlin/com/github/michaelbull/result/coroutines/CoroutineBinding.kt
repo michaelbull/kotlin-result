@@ -174,7 +174,7 @@ internal class CoroutineBindingScopeImpl<E>(
         block: suspend CoroutineScope.() -> Result<V, E>,
     ): Deferred<V> {
         return delegate.async(context, start) {
-            block.invoke(this@CoroutineBindingScopeImpl).bind()
+            block(this).bind()
         }
     }
 

@@ -3,7 +3,11 @@ package com.github.michaelbull.result.coroutines
 import com.github.michaelbull.result.Err
 import com.github.michaelbull.result.Ok
 import com.github.michaelbull.result.Result
+import kotlinx.coroutines.CoroutineName
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -293,5 +297,87 @@ class AsyncCoroutineBindingTest {
         assertTrue(xStateChange)
         assertTrue(yStateChange)
         assertFalse(zStateChange)
+    }
+
+    @Test
+    fun asyncBlockSeesContextPassedToAsync() = runTest {
+        val result: Result<String?, BindingError> = coroutineBinding {
+            val name = async(CoroutineName("child")) {
+                Ok(coroutineContext[CoroutineName]?.name)
+            }
+
+            name.await()
+        }
+
+        assertEquals(
+            expected = Ok("child"),
+            actual = result,
+        )
+    }
+
+    @Test
+    fun asyncBlockJobIsTheDeferred() = runTest {
+        val result: Result<Boolean, BindingError> = coroutineBinding {
+            val job = async {
+                Ok(coroutineContext.job)
+            }
+
+            job.await() === job
+        }
+
+        assertEquals(
+            expected = Ok(true),
+            actual = result,
+        )
+    }
+
+    @Test
+    fun awaitWaitsForChildrenLaunchedInAsyncBlock() = runTest {
+        val result: Result<Boolean, BindingError> = coroutineBinding {
+            var childCompleted = false
+
+            val deferred = async {
+                launch {
+                    delay(100.milliseconds)
+                    childCompleted = true
+                }
+
+                Ok(Unit)
+            }
+
+            deferred.await()
+            childCompleted
+        }
+
+        assertEquals(
+            expected = Ok(true),
+            actual = result,
+        )
+    }
+
+    @Test
+    fun cancellingDeferredCancelsItsBlock() = runTest {
+        val result: Result<Boolean?, BindingError> = coroutineBinding {
+            var activeAfterCancel: Boolean? = null
+
+            val deferred = async(start = CoroutineStart.UNDISPATCHED) {
+                try {
+                    delay(100.milliseconds)
+                } finally {
+                    activeAfterCancel = isActive
+                }
+
+                Ok(Unit)
+            }
+
+            deferred.cancel()
+            deferred.join()
+            activeAfterCancel
+        }
+
+        assertEquals(
+            expected = Ok(false),
+            actual = result,
+        )
     }
 }

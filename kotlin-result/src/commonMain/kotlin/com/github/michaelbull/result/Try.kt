@@ -21,7 +21,7 @@ public inline fun <T, E> Iterable<T>.tryFind(
         val result = predicate(element)
 
         when {
-            result.isErr -> return Err(result.error)
+            result.isErr -> return result.asErr()
             result.value -> return Ok(element)
         }
     }
@@ -48,7 +48,7 @@ public inline fun <T, E> Iterable<T>.tryFindLast(
         val result = predicate(element)
 
         when {
-            result.isErr -> return Err(result.error)
+            result.isErr -> return result.asErr()
             result.value -> {
                 last = element
                 found = true
@@ -95,7 +95,7 @@ public inline fun <T, E, C : MutableCollection<in T>> Iterable<T>.tryFilterTo(
         val result = predicate(element)
 
         when {
-            result.isErr -> return Err(result.error)
+            result.isErr -> return result.asErr()
             result.value -> destination.add(element)
         }
     }
@@ -134,7 +134,7 @@ public inline fun <T, E, C : MutableCollection<in T>> Iterable<T>.tryFilterNotTo
         val result = predicate(element)
 
         when {
-            result.isErr -> return Err(result.error)
+            result.isErr -> return result.asErr()
             !result.value -> destination.add(element)
         }
     }
@@ -177,7 +177,7 @@ public inline fun <T, E, C : MutableCollection<in T>> Iterable<T>.tryFilterIndex
         val result = predicate(index++, element)
 
         when {
-            result.isErr -> return Err(result.error)
+            result.isErr -> return result.asErr()
             result.value -> destination.add(element)
         }
     }
@@ -214,7 +214,7 @@ public inline fun <T, K, V, E, M : MutableMap<in K, in V>> Iterable<T>.tryAssoci
         val result = transform(element)
 
         if (result.isErr) {
-            return Err(result.error)
+            return result.asErr()
         } else {
             val (key, value) = result.value
             destination[key] = value
@@ -338,7 +338,7 @@ public inline fun <K, V, E, M : MutableMap<in K, in V>> Iterable<K>.tryAssociate
         val result = valueSelector(element)
 
         if (result.isErr) {
-            return Err(result.error)
+            return result.asErr()
         } else {
             destination[element] = result.value
         }
@@ -376,7 +376,7 @@ public inline fun <T, U, E, C : MutableCollection<in U>> Iterable<T>.tryFlatMapT
         val result = transform(element)
 
         if (result.isErr) {
-            return Err(result.error)
+            return result.asErr()
         } else {
             destination.addAll(result.value)
         }
@@ -416,7 +416,7 @@ public inline fun <T, U, E, C : MutableCollection<in U>> Iterable<T>.tryFlatMapI
         val result = transform(index++, element)
 
         if (result.isErr) {
-            return Err(result.error)
+            return result.asErr()
         } else {
             destination.addAll(result.value)
         }
@@ -748,7 +748,7 @@ public inline fun <T, R, E> Iterable<T>.tryFold(
 
         accumulator = when {
             result.isOk -> result.value
-            else -> return Err(result.error)
+            else -> return result.asErr()
         }
     }
 
@@ -779,7 +779,7 @@ public inline fun <T, R, E> List<T>.tryFoldRight(
 
             accumulator = when {
                 result.isOk -> result.value
-                else -> return Err(result.error)
+                else -> return result.asErr()
             }
         }
     }
@@ -803,7 +803,7 @@ public inline fun <V, E> Iterable<V>.tryForEach(
         val result = action(element)
 
         if (result.isErr) {
-            return Err(result.error)
+            return result.asErr()
         }
     }
 
@@ -828,7 +828,7 @@ public inline fun <V, E> Iterable<V>.tryForEachIndexed(
         val result = action(index++, element)
 
         if (result.isErr) {
-            return Err(result.error)
+            return result.asErr()
         }
     }
 
@@ -860,7 +860,7 @@ public inline fun <S, T : S, E> Iterable<T>.tryReduce(
 
         accumulator = when {
             result.isOk -> result.value
-            else -> return Err(result.error)
+            else -> return result.asErr()
         }
     }
 
@@ -896,7 +896,7 @@ public inline fun <S, T : S, E> Iterable<T>.tryReduceIndexed(
 
         accumulator = when {
             result.isOk -> result.value
-            else -> return Err(result.error)
+            else -> return result.asErr()
         }
     }
 
@@ -928,7 +928,7 @@ public inline fun <T, R, E> Iterable<T>.tryRunningFold(
 
         accumulator = when {
             result.isOk -> result.value
-            else -> return Err(result.error)
+            else -> return result.asErr()
         }
 
         list.add(accumulator)
@@ -964,7 +964,7 @@ public inline fun <T, R, E> Iterable<T>.tryRunningFoldIndexed(
 
         accumulator = when {
             result.isOk -> result.value
-            else -> return Err(result.error)
+            else -> return result.asErr()
         }
 
         list.add(accumulator)
@@ -998,7 +998,7 @@ public inline fun <S, T : S, E> Iterable<T>.tryRunningReduce(
 
         accumulator = when {
             result.isOk -> result.value
-            else -> return Err(result.error)
+            else -> return result.asErr()
         }
 
         list.add(accumulator)
@@ -1036,7 +1036,7 @@ public inline fun <S, T : S, E> Iterable<T>.tryRunningReduceIndexed(
 
         accumulator = when {
             result.isOk -> result.value
-            else -> return Err(result.error)
+            else -> return result.asErr()
         }
 
         list.add(accumulator)
@@ -1107,7 +1107,7 @@ public inline fun <T, E, C1 : MutableCollection<in T>, C2 : MutableCollection<in
         val result = predicate(element)
 
         when {
-            result.isErr -> return Err(result.error)
+            result.isErr -> return result.asErr()
             result.value -> first.add(element)
             else -> second.add(element)
         }

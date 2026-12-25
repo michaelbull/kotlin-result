@@ -15,7 +15,7 @@ kotlin {
     sourceSets {
         commonMain {
             dependencies {
-                implementation(libs.kotlin.coroutines.core)
+                api(libs.kotlin.coroutines.core)
                 api(project(":kotlin-result"))
             }
         }

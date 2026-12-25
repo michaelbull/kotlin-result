@@ -14,14 +14,24 @@ import kotlinx.benchmark.Scope
 import kotlinx.benchmark.State
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import kotlin.time.Duration.Companion.milliseconds
 
+/**
+ * Measures [binding] and [coroutineBinding] against Arrow's [either] block, with and without
+ * [async].
+ *
+ * The providers read mutable state, so that the compiler cannot fold a block into a constant. They
+ * do not sleep or delay: a provider that waits makes every benchmark measure the wait.
+ */
 @State(Scope.Benchmark)
 @BenchmarkMode(Mode.AverageTime)
-@OutputTimeUnit(BenchmarkTimeUnit.MILLISECONDS)
+@OutputTimeUnit(BenchmarkTimeUnit.NANOSECONDS)
 class CoroutineBindingBenchmark {
+
+    private var x: Result<Int, Error> = Ok(1)
+    private var y: Result<Int, Error> = Ok(2)
+    private var arrowX: Either<Error, Int> = 1.right()
+    private var arrowY: Either<Error, Int> = 2.right()
 
     @Benchmark
     fun nonSuspendableBinding(blackhole: Blackhole) {
@@ -40,22 +50,20 @@ class CoroutineBindingBenchmark {
 
     @Benchmark
     fun arrowNonSuspendableBinding(blackhole: Blackhole) {
-        blackhole.consume(nonSuspend().get())
+        blackhole.consume(arrowNonSuspend().getOrNull())
     }
 
     @Benchmark
     fun arrowSuspendableBinding(blackhole: Blackhole) = runBlocking {
-        blackhole.consume(withSuspend().get())
+        blackhole.consume(arrowWithSuspend().getOrNull())
     }
 
     @Benchmark
     fun arrowAsyncSuspendableBinding(blackhole: Blackhole) = runBlocking {
-        blackhole.consume(withAsyncSuspend().get())
+        blackhole.consume(arrowWithAsyncSuspend().getOrNull())
     }
 
     private object Error
-
-    private val millis = 100L
 
     private fun nonSuspend(): Result<Int, Error> = binding {
         val x = provideXBlocking().bind()
@@ -75,25 +83,14 @@ class CoroutineBindingBenchmark {
         x.await() + y.await()
     }
 
-    private fun provideXBlocking(): Result<Int, Error> {
-        Thread.sleep(millis)
-        return Ok(1)
-    }
+    private fun provideXBlocking(): Result<Int, Error> = x
+    private fun provideYBlocking(): Result<Int, Error> = y
 
-    private fun provideYBlocking(): Result<Int, Error> {
-        Thread.sleep(millis)
-        return Ok(2)
-    }
+    @Suppress("RedundantSuspendModifier")
+    private suspend fun provideX(): Result<Int, Error> = x
 
-    private suspend fun provideX(): Result<Int, Error> {
-        delay(millis.milliseconds)
-        return Ok(1)
-    }
-
-    private suspend fun provideY(): Result<Int, Error> {
-        delay(millis.milliseconds)
-        return Ok(2)
-    }
+    @Suppress("RedundantSuspendModifier")
+    private suspend fun provideY(): Result<Int, Error> = y
 
     private fun arrowNonSuspend(): Either<Error, Int> = either {
         val x = arrowProvideXBlocking().bind()
@@ -115,23 +112,12 @@ class CoroutineBindingBenchmark {
         }
     }
 
-    private fun arrowProvideXBlocking(): Either<Error, Int> {
-        Thread.sleep(millis)
-        return 1.right()
-    }
+    private fun arrowProvideXBlocking(): Either<Error, Int> = arrowX
+    private fun arrowProvideYBlocking(): Either<Error, Int> = arrowY
 
-    private fun arrowProvideYBlocking(): Either<Error, Int> {
-        Thread.sleep(millis)
-        return 2.right()
-    }
+    @Suppress("RedundantSuspendModifier")
+    private suspend fun arrowProvideX(): Either<Error, Int> = arrowX
 
-    private suspend fun arrowProvideX(): Either<Error, Int> {
-        delay(millis.milliseconds)
-        return 1.right()
-    }
-
-    private suspend fun arrowProvideY(): Either<Error, Int> {
-        delay(millis.milliseconds)
-        return 2.right()
-    }
+    @Suppress("RedundantSuspendModifier")
+    private suspend fun arrowProvideY(): Either<Error, Int> = arrowY
 }

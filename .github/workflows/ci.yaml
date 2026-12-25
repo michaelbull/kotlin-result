@@ -82,7 +82,6 @@ jobs:
               publishMacosArm64PublicationToMavenCentralRepository
               publishTvosArm64PublicationToMavenCentralRepository
               publishTvosSimulatorArm64PublicationToMavenCentralRepository
-              publishWatchosArm32PublicationToMavenCentralRepository
               publishWatchosArm64PublicationToMavenCentralRepository
               publishWatchosDeviceArm64PublicationToMavenCentralRepository
               publishWatchosSimulatorArm64PublicationToMavenCentralRepository

@@ -1,16 +1,16 @@
 [versions]
-kotlin = "2.4.0"
+kotlin = "2.5.0"
 kotlin-coroutines = "1.11.0"
-versions-plugin = "0.54.0"
+versions-plugin = "0.67.0"
 maven-publish-plugin = "0.37.0"
 
 # benchmarks subproject
-kotlin-benchmark = "0.4.17"
-arrow = "2.2.3"
+kotlin-benchmark = "0.6.0"
+arrow = "2.4.0"
 
 # example subproject
-ktor = "3.5.1"
-logback = "1.5.37"
+ktor = "3.6.3"
+logback = "1.6.10"
 
 
 [libraries]
@@ -35,7 +35,7 @@ logback = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 
 
 [plugins]
-versions = { id = "com.github.ben-manes.versions", version.ref = "versions-plugin" }
+versions = { id = "io.github.ben-manes.versions", version.ref = "versions-plugin" }
 
 # benchmarks subproject
 kotlin-allopen = { id = "org.jetbrains.kotlin.plugin.allopen", version.ref = "kotlin" }

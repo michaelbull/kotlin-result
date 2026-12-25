@@ -143,12 +143,7 @@ public inline fun <T1, T2, E, V> zipOrAccumulate(
     val result1 = producer1()
     val result2 = producer2()
 
-    val results = listOf(
-        result1,
-        result2,
-    )
-
-    return if (results.allOk()) {
+    return if (result1.isOk && result2.isOk) {
         val transformed = transform(
             result1.value,
             result2.value,
@@ -156,6 +151,11 @@ public inline fun <T1, T2, E, V> zipOrAccumulate(
 
         Ok(transformed)
     } else {
+        val results = listOf(
+            result1,
+            result2,
+        )
+
         Err(results.filterErr())
     }
 }
@@ -181,13 +181,7 @@ public inline fun <T1, T2, T3, E, V> zipOrAccumulate(
     val result2 = producer2()
     val result3 = producer3()
 
-    val results = listOf(
-        result1,
-        result2,
-        result3,
-    )
-
-    return if (results.allOk()) {
+    return if (result1.isOk && result2.isOk && result3.isOk) {
         val transformed = transform(
             result1.value,
             result2.value,
@@ -196,6 +190,12 @@ public inline fun <T1, T2, T3, E, V> zipOrAccumulate(
 
         Ok(transformed)
     } else {
+        val results = listOf(
+            result1,
+            result2,
+            result3,
+        )
+
         Err(results.filterErr())
     }
 }
@@ -224,14 +224,7 @@ public inline fun <T1, T2, T3, T4, E, V> zipOrAccumulate(
     val result3 = producer3()
     val result4 = producer4()
 
-    val results = listOf(
-        result1,
-        result2,
-        result3,
-        result4,
-    )
-
-    return if (results.allOk()) {
+    return if (result1.isOk && result2.isOk && result3.isOk && result4.isOk) {
         val transformed = transform(
             result1.value,
             result2.value,
@@ -241,6 +234,13 @@ public inline fun <T1, T2, T3, T4, E, V> zipOrAccumulate(
 
         Ok(transformed)
     } else {
+        val results = listOf(
+            result1,
+            result2,
+            result3,
+            result4,
+        )
+
         Err(results.filterErr())
     }
 }
@@ -272,15 +272,7 @@ public inline fun <T1, T2, T3, T4, T5, E, V> zipOrAccumulate(
     val result4 = producer4()
     val result5 = producer5()
 
-    val results = listOf(
-        result1,
-        result2,
-        result3,
-        result4,
-        result5,
-    )
-
-    return if (results.allOk()) {
+    return if (result1.isOk && result2.isOk && result3.isOk && result4.isOk && result5.isOk) {
         val transformed = transform(
             result1.value,
             result2.value,
@@ -291,6 +283,14 @@ public inline fun <T1, T2, T3, T4, T5, E, V> zipOrAccumulate(
 
         Ok(transformed)
     } else {
+        val results = listOf(
+            result1,
+            result2,
+            result3,
+            result4,
+            result5,
+        )
+
         Err(results.filterErr())
     }
 }

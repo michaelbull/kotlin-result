@@ -228,7 +228,7 @@ public inline fun <T, K, V, E, M : MutableMap<in K, in V>> Iterable<T>.tryAssoci
         if (result.isErr) {
             return result.asErr()
         } else {
-            val (key, value) = result.value
+            val [key, value] = result.value
             destination[key] = value
         }
     }

@@ -312,7 +312,7 @@ class FlowTest {
 
         @Test
         fun splitsIntoValuesAndErrors() = runTest {
-            val (values, errors) = flowOf(
+            val [values, errors] = flowOf(
                 Ok(1),
                 Err(FlowError.FlowError1),
                 Ok(2),
@@ -331,7 +331,7 @@ class FlowTest {
 
         @Test
         fun returnsEmptyListsIfFlowIsEmpty() = runTest {
-            val (values, errors) = flowOf<Result<Int, FlowError>>()
+            val [values, errors] = flowOf<Result<Int, FlowError>>()
                 .partition()
 
             assertEquals(

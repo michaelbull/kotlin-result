@@ -80,7 +80,7 @@ fun Application.configureRouting() {
 
     routing {
         get("/customers/{id}") {
-            val (status, message) = call.parameters
+            val [status, message] = call.parameters
                 .readId()
                 .andThen(customerService::getById)
                 .mapBoth(::customerToResponse, ::messageToResponse)
@@ -89,7 +89,7 @@ fun Application.configureRouting() {
         }
 
         post("/customers/{id}") {
-            val (status, message) = call.parameters
+            val [status, message] = call.parameters
                 .readId()
                 .andThen { customerService.save(it, call.receive()) }
                 .mapBoth(::eventToResponse, ::messageToResponse)

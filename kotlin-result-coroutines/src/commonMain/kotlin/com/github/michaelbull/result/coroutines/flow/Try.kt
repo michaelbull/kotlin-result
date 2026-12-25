@@ -435,7 +435,7 @@ public suspend inline fun <T, K, V, E> Flow<T>.tryAssociate(
         val result = transform(element)
 
         if (result.isOk) {
-            val (key, value) = result.value
+            val [key, value] = result.value
             destination[key] = value
         } else {
             emit(Err(result.error))

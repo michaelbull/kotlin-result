@@ -106,7 +106,7 @@ class CustomerService(
         return zip(
             { PersonalNameParser.parse(dto.firstName, dto.lastName) },
             { EmailAddressParser.parse(dto.email) },
-            { (first, last), (address) -> CustomerEntity(id, first, last, address) },
+            { (val first, val last), (val address) -> CustomerEntity(id, first, last, address) },
         )
     }
 
